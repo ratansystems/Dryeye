@@ -60,6 +60,24 @@
     }
     .site-header a:hover { background: var(--primary); color: #fff; }
 
+    .help-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid var(--primary);
+      background: #fff;
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      transition: background 0.2s, color 0.2s;
+    }
+    .help-btn:hover { background: var(--primary); color: #fff; }
+
     .lang-select {
       font-size: 0.82rem;
       padding: 0.35rem 0.5rem;
@@ -274,10 +292,131 @@
     /* ---------- Print-only ---------- */
     .print-only { display: none; }
 
+    /* ---------- Help Modal ---------- */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 20, 30, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+    .modal-overlay.active { opacity: 1; visibility: visible; }
+
+    .modal {
+      background: #fff;
+      border-radius: 12px;
+      max-width: 560px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 1.4rem 1.5rem 1.25rem;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+      transform: translateY(10px);
+      transition: transform 0.2s ease;
+    }
+    .modal-overlay.active .modal { transform: translateY(0); }
+
+    .modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.6rem;
+    }
+    .modal-head h2 {
+      font-size: 1.1rem;
+      color: var(--primary);
+      border: none;
+      padding: 0;
+      margin: 0;
+    }
+    .modal-close {
+      background: transparent;
+      border: none;
+      font-size: 1.4rem;
+      line-height: 1;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 0 0.25rem;
+      border-radius: 4px;
+    }
+    .modal-close:hover { color: var(--danger-border); background: #f2f4f6; }
+
+    .modal-intro {
+      font-size: 0.9rem;
+      color: var(--text);
+      margin-bottom: 0.75rem;
+    }
+
+    .modal-steps {
+      list-style: none;
+      counter-reset: helpstep;
+      padding: 0;
+      margin: 0 0 0.9rem 0;
+    }
+    .modal-steps li {
+      counter-increment: helpstep;
+      position: relative;
+      padding-left: 2.1rem;
+      margin-bottom: 0.55rem;
+      font-size: 0.87rem;
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .modal-steps li::before {
+      content: counter(helpstep);
+      position: absolute;
+      left: 0; top: 0;
+      width: 1.5rem; height: 1.5rem;
+      background: var(--accent);
+      color: var(--primary);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+
+    .modal-tip {
+      background: var(--accent);
+      border-left: 3px solid var(--primary);
+      padding: 0.6rem 0.85rem;
+      border-radius: 4px;
+      font-size: 0.83rem;
+      color: var(--primary-dark);
+      margin-bottom: 1rem;
+    }
+
+    .modal-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+    }
+    .modal-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.83rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .modal-check input { accent-color: var(--primary); width: 15px; height: 15px; }
+
     /* ---------- Print ---------- */
     @media print {
       body { background: #fff; padding: 0; }
-      .site-header, .btn-row, .no-print { display: none !important; }
+      .site-header, .btn-row, .no-print, .modal-overlay { display: none !important; }
       .card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
       #output { display: block !important; }
       .print-only {
@@ -297,6 +436,7 @@
       .form-grid { grid-template-columns: 1fr; }
       .checkbox-grid { grid-template-columns: 1fr 1fr; }
       .header-right { width: 100%; justify-content: space-between; }
+      .modal { padding: 1.15rem 1.1rem 1rem; }
     }
   </style>
 </head>
@@ -307,6 +447,7 @@
   <header class="site-header">
     <h1 data-i18n="headerTitle">Dry Eye Counselling Tool</h1>
     <div class="header-right">
+      <button id="helpBtn" class="help-btn" data-i18n-title="helpBtn" data-i18n-aria="helpBtn" title="How to use" aria-label="How to use">?</button>
       <select id="langSelect" class="lang-select" aria-label="Language">
         <option value="en">English</option>
         <option value="as">অসমীয়া</option>
@@ -320,7 +461,6 @@
   <div class="card no-print">
     <h2 data-i18n="sectionPatientProfile">Patient Profile &amp; Symptoms</h2>
 
-    <!-- --- Optional patient details for printed handout --- -->
     <h3 data-i18n="patientDetailsHeading">Patient Details (for printed handout)</h3>
     <div class="form-grid" style="margin-bottom:0.9rem;">
       <div class="form-group">
@@ -404,7 +544,6 @@
       <button class="btn btn-secondary" onclick="resetForm()" data-i18n="btnReset">Reset</button>
     </div>
 
-    <!-- --- Lead-gen CTA (WhatsApp) --- -->
     <a id="waCta" class="wa-cta" href="#" target="_blank" rel="noopener">
       <span class="wa-icon">💬</span>
       <span>
@@ -424,11 +563,10 @@
       </div>
       <div id="planBody"></div>
 
-      <!-- Print-only disclaimer + attribution -->
       <footer class="print-only" data-i18n="printFooter">
         This counselling plan is for patient education only and does not replace clinical advice.
         Clinical diagnosis and treatment decisions remain the responsibility of the eye-care professional.
-        © Ratansystems.
+        © Ratansystems.in
       </footer>
     </div>
 
@@ -438,33 +576,59 @@
     </div>
   </div>
 
-  <!-- ============ FOOTER (screen only) ============ -->
   <p class="muted-note no-print">
     <span data-i18n="footerNote">This tool is for counselling support only. Clinical diagnosis and treatment decisions remain the responsibility of the eye-care professional.</span>
-    <br>© Ratansystems · <a href="https://ratansystems.in/" style="color:var(--primary);">ratansystems.in</a>
+    <br>© Ratansystems · <a href="https://ratansystems.in/" style="color:var(--primary);">iol.ratansystems.in</a>
   </p>
 
 </div>
 
+<!-- ============ HELP MODAL ============ -->
+<div class="modal-overlay" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="helpTitle" data-i18n="helpTitle">How to Use This Tool</h2>
+      <button class="modal-close" id="helpClose" aria-label="Close" title="Close">×</button>
+    </div>
+    <p class="modal-intro" data-i18n="helpIntro">This tool builds a personalised dry eye counselling handout for your patient. Here's how to use it:</p>
+    <ol class="modal-steps">
+      <li data-i18n="helpStep1">Optionally enter the patient's name, ID, and date — these appear on the printed handout.</li>
+      <li data-i18n="helpStep2">Select the eye(s) affected, suspected dry eye type, severity, and daily screen time.</li>
+      <li data-i18n="helpStep3">Tick all symptoms the patient reports. These personalise the home-therapy advice.</li>
+      <li data-i18n="helpStep4">Tick any risk factors or triggers. These add targeted lifestyle guidance.</li>
+      <li data-i18n="helpStep5">Click "Generate Counselling Plan" to build the personalised handout.</li>
+      <li data-i18n="helpStep6">Review the plan, then click Print / Save as PDF to hand it to the patient.</li>
+    </ol>
+    <div class="modal-tip" data-i18n="helpTip">💡 Tip: Switch language anytime using the dropdown at the top. Changing language re-renders the plan without losing your inputs.</div>
+    <div class="modal-actions">
+      <label class="modal-check">
+        <input type="checkbox" id="helpDontShow">
+        <span data-i18n="helpDontShow">Don't show this again</span>
+      </label>
+      <button class="btn btn-primary" id="helpGotIt" data-i18n="helpGotIt">Got it</button>
+    </div>
+  </div>
+</div>
+
 <script>
 /* ================================================================== */
-/*  CONFIG — replace with the real WhatsApp business number           */
-/*  (country code + number, digits only — e.g. '919876543210')        */
+/*  CONFIG                                                            */
 /* ================================================================== */
 const WA_NUMBER = '918638370107';
 const WA_MESSAGE = encodeURIComponent(
   'Hi Ratan, I would like to request a custom clinical portal for my practice.'
 );
 
+const HELP_STORAGE_KEY = 'dryeye_help_seen_v1';
+
 /* ================================================================== */
 /*  TRANSLATIONS                                                      */
-/*  NOTE: Assamese & Bengali strings should be reviewed by a native   */
-/*  medical translator before production use.                        */
 /* ================================================================== */
 const translations = {
   en: {
     headerTitle: "Dry Eye Counselling Tool",
     backLink: "← Back to IOL Recommender",
+    helpBtn: "How to use",
     sectionPatientProfile: "Patient Profile & Symptoms",
     patientDetailsHeading: "Patient Details (for printed handout)",
     labelPatientName: "Patient Name (optional)",
@@ -513,6 +677,19 @@ const translations = {
     waTitle: "Want this as your own branded portal?",
     waText: "Request a custom portal on WhatsApp",
 
+    /* help modal */
+    helpTitle: "How to Use This Tool",
+    helpIntro: "This tool builds a personalised dry eye counselling handout for your patient. Here's how to use it:",
+    helpStep1: "Optionally enter the patient's name, ID, and date — these appear on the printed handout.",
+    helpStep2: "Select the eye(s) affected, suspected dry eye type, severity, and daily screen time.",
+    helpStep3: "Tick all symptoms the patient reports. These personalise the home-therapy advice.",
+    helpStep4: "Tick any risk factors or triggers. These add targeted lifestyle guidance.",
+    helpStep5: "Click “Generate Counselling Plan” to build the personalised handout.",
+    helpStep6: "Review the plan, then click Print / Save as PDF to hand it to the patient.",
+    helpTip: "💡 Tip: Switch language anytime using the dropdown at the top. Changing language re-renders the plan without losing your inputs.",
+    helpDontShow: "Don't show this again",
+    helpGotIt: "Got it",
+
     /* meta */
     metaName: "Name",
     metaId: "ID",
@@ -520,7 +697,6 @@ const translations = {
     screenUseMeta: "Screen use",
     planTitle: "Personalised Dry Eye Counselling Plan",
 
-    /* section 1 */
     sec1Title: "1. Understanding Dry Eye Disease (DED)",
     sec1Para: 'Dry eye is a <strong>chronic, multifactorial condition</strong> where the tear film becomes unstable and the ocular surface is no longer protected. It is not simply a “lack of tears” — inflammation and tear-film instability play central roles. Consistent, long-term management is key.',
     sec1B1: '<strong>Tear film has three layers</strong> (water, oil, mucin) that work together to keep the eye comfortable and vision clear. When any layer is disrupted, dryness symptoms occur.',
@@ -528,7 +704,6 @@ const translations = {
     sec1B3: 'Treatment aims to <strong>break the cycle of inflammation and tear-film instability</strong>, not just to “wet the eye.”',
     sec1Key: '💡 <strong>Key message:</strong> Dry eye is manageable with the right daily habits and consistent therapy. Improvement is gradual — stick with the plan even when symptoms ease.',
 
-    /* section 2 */
     sec2Title: "2. Lifestyle & Environmental Modifications",
     sec2Screen: '<strong>Screen use:</strong> Follow the <strong>20-20-20 rule</strong> (every 20 min, look 20 ft away for 20 sec). Add <strong>20 conscious blinks</strong> at each break — blink rate drops significantly during screen work. Position the screen slightly below eye level.',
     sec2Env: '<strong>Environment:</strong> Avoid direct airflow from air-conditioners, heaters, or fans. Use a humidifier in dry rooms.',
@@ -543,7 +718,6 @@ const translations = {
     sec2Redness: '<strong>Redness:</strong> Avoid “redness-relief” drops (vasoconstrictors) — they can cause rebound redness. Use lubricating drops instead.',
     sec2Tired: '<strong>Tired / heavy eyes:</strong> Take regular visual breaks, ensure adequate sleep, and avoid prolonged near work without breaks.',
 
-    /* section 3 */
     sec3Title: "3. Daily Home Therapy",
     sec3Warm: '<strong>Warm compress:</strong> Apply a clean, warm (not hot) compress to closed eyelids for <strong>5–10 minutes once or twice daily</strong>. This soothes the lids and, where meibomian glands are involved, helps soften oil secretions.',
     sec3Hygiene: '<strong>Lid hygiene:</strong> Gently clean the lid margins daily with a commercial lid wipe or diluted baby shampoo. This is especially important if meibomian gland dysfunction (MGD) is suspected.',
@@ -557,7 +731,6 @@ const translations = {
     sec3Watery: '<strong>Watery eyes:</strong> Reflex tearing is a sign of surface irritation, not “too many tears.” Consistent lubrication often <em>reduces</em> paradoxical watering.',
     sec3SevereNote: '<strong>Severe symptoms:</strong> Use preservative-free drops more frequently (e.g., every 1–2 hours as needed) and a lubricant gel or ointment at bedtime for longer-lasting overnight relief.',
 
-    /* section 4 */
     sec4Title: "4. Follow-Up & When to Seek Review",
     sec4Mild: '<strong>Routine review:</strong> Schedule a follow-up in <strong>3–6 months</strong> to assess symptom control and treatment adherence.',
     sec4Moderate: '<strong>Routine review:</strong> Schedule a follow-up in <strong>4–8 weeks</strong> to assess symptom control and adjust therapy.',
@@ -566,7 +739,6 @@ const translations = {
     sec4Adherence: '<strong>Adherence tip:</strong> Link drop use to daily routines (e.g., brushing teeth, meals). Set phone reminders. Written action plans improve long-term compliance.',
     sec4RedFlags: '⚠️ <strong>Red flags:</strong> Sudden vision loss, severe eye pain, marked redness, or sensitivity to light should prompt urgent assessment — these may indicate more than simple dry eye.',
 
-    /* top alerts */
     topAlertLight: '⚠️ <strong>Light sensitivity reported:</strong> If this is new, severe, or accompanied by pain or vision change, seek urgent eye review — it may indicate more than simple dry eye.',
     topAlertSevere: '⚠️ <strong>Severe symptoms reported:</strong> Close follow-up is recommended. Please discuss escalation options with your eye-care professional.'
   },
@@ -574,6 +746,7 @@ const translations = {
   as: {
     headerTitle: "শুষ্ক চকু পৰামৰ্শদান সঁজুলি",
     backLink: "← IOL পৰামৰ্শদাতালৈ উভতি যাওক",
+    helpBtn: "কিদৰে ব্যৱহাৰ কৰিব",
     sectionPatientProfile: "ৰোগীৰ প্ৰফাইল আৰু লক্ষণসমূহ",
     patientDetailsHeading: "ৰোগীৰ তথ্য (প্ৰিন্টেড হেণ্ডআউটৰ বাবে)",
     labelPatientName: "ৰোগীৰ নাম (ঐচ্ছিক)",
@@ -621,6 +794,18 @@ const translations = {
     printFooter: "এই পৰামৰ্শ পৰিকল্পনা কেৱল ৰোগী শিক্ষাৰ বাবে আৰু ক্লিনিকেল পৰামৰ্শৰ বিকল্প নহয়। ক্লিনিকেল ৰোগ নিৰ্ণয় আৰু চিকিৎসাৰ সিদ্ধান্ত চকু-যত্ন পেছাদাৰীৰ দায়িত্বত থাকে। © Ratansystems · iol.ratansystems.in",
     waTitle: "আপোনাৰ নিজৰ ব্ৰেণ্ডেড পৰ্টেল হিচাপে বিচাৰে?",
     waText: "WhatsApp ত এটা কাষ্টম পৰ্টেল অনুৰোধ কৰক",
+
+    helpTitle: "এই সঁজুলি কেনেকৈ ব্যৱহাৰ কৰিব",
+    helpIntro: "এই সঁজুলিয়ে আপোনাৰ ৰোগীৰ বাবে এটা ব্যক্তিগতকৃত শুষ্ক চকু পৰামৰ্শ হেণ্ডআউট তৈয়াৰ কৰে। ইয়াক কেনেকৈ ব্যৱহাৰ কৰিব লাগে তলত দিয়া হৈছে:",
+    helpStep1: "ঐচ্ছিকভাৱে ৰোগীৰ নাম, ID, আৰু তাৰিখ প্ৰৱেশ কৰক — এইবোৰ প্ৰিন্টেড হেণ্ডআউটত দেখা যাব।",
+    helpStep2: "আক্ৰান্ত চকু, সন্দেহজনক শুষ্ক চকুৰ প্ৰকাৰ, তীব্ৰতা, আৰু দৈনিক স্ক্ৰীণ সময় বাছনি কৰক।",
+    helpStep3: "ৰোগীয়ে জনোৱা সকলো লক্ষণ টিক কৰক। এইবোৰে ঘৰুৱা চিকিৎসাৰ পৰামৰ্শ ব্যক্তিগতকৃত কৰে।",
+    helpStep4: "যিকোনো বিপদাশংকাৰ কাৰক বা ট্ৰিগাৰ টিক কৰক। এইবোৰে লক্ষ্যযুক্ত জীৱনশৈলীৰ নির্দেশনা যোগ কৰে।",
+    helpStep5: "ব্যক্তিগতকৃত হেণ্ডআউট তৈয়াৰ কৰিবলৈ “পৰামৰ্শ পৰিকল্পনা সৃষ্টি কৰক” ক্লিক কৰক।",
+    helpStep6: "পৰিকল্পনা পৰ্যালোচনা কৰক, তাৰ পিছত ৰোগীক দিবলৈ প্ৰিন্ট / PDF হিচাপে সংৰক্ষণ কৰক ক্লিক কৰক।",
+    helpTip: "💡 টিপ: ওপৰৰ ড্ৰপডাউন ব্যৱহাৰ কৰি যিকোনো সময়ত ভাষা সলনি কৰক। ভাষা সলনি কৰিলে আপোনাৰ ইনপুট হেৰুৱাকৈ পৰিকল্পনা পুনৰ ৰেণ্ডাৰ হয়।",
+    helpDontShow: "এইটো পুনৰ নেদেখুৱাব",
+    helpGotIt: "বুজি পালোঁ",
 
     metaName: "নাম",
     metaId: "ID",
@@ -677,6 +862,7 @@ const translations = {
   bn: {
     headerTitle: "শুষ্ক চোখ পরামর্শদান সরঞ্জাম",
     backLink: "← IOL সুপারিশকারীতে ফিরে যান",
+    helpBtn: "কীভাবে ব্যবহার করবেন",
     sectionPatientProfile: "রোগীর প্রোফাইল ও লক্ষণসমূহ",
     patientDetailsHeading: "রোগীর তথ্য (প্রিন্টেড হ্যান্ডআউটের জন্য)",
     labelPatientName: "রোগীর নাম (ঐচ্ছিক)",
@@ -724,6 +910,18 @@ const translations = {
     printFooter: "এই পরামর্শ পরিকল্পনা কেবল রোগী শিক্ষার জন্য এবং ক্লিনিক্যাল পরামর্শের বিকল্প নয়। ক্লিনিক্যাল রোগ নির্ণয় এবং চিকিৎসার সিদ্ধান্ত চোখ-যত্ন পেশাদারের দায়িত্বে থাকে। © Ratansystems · iol.ratansystems.in",
     waTitle: "এটি আপনার নিজের ব্র্যান্ডেড পোর্টাল হিসেবে চান?",
     waText: "WhatsApp-এ একটি কাস্টম পোর্টাল অনুরোধ করুন",
+
+    helpTitle: "এই সরঞ্জামটি কীভাবে ব্যবহার করবেন",
+    helpIntro: "এই সরঞ্জামটি আপনার রোগীর জন্য একটি ব্যক্তিগতকৃত শুষ্ক চোখ পরামর্শ হ্যান্ডআউট তৈরি করে। এটি কীভাবে ব্যবহার করবেন তা নিচে দেওয়া হল:",
+    helpStep1: "ঐচ্ছিকভাবে রোগীর নাম, ID, এবং তারিখ লিখুন — এগুলি প্রিন্টেড হ্যান্ডআউটে প্রদর্শিত হবে।",
+    helpStep2: "আক্রান্ত চোখ, সন্দেহভাজন শুষ্ক চোখের ধরন, তীব্রতা, এবং দৈনিক স্ক্রিন সময় নির্বাচন করুন।",
+    helpStep3: "রোগীর রিপোর্ট করা সব লক্ষণ টিক করুন। এগুলি ঘরোয়া চিকিৎসার পরামর্শ ব্যক্তিগতকৃত করে।",
+    helpStep4: "যেকোনো ঝুঁকির কারণ বা ট্রিগার টিক করুন। এগুলি লক্ষ্যযুক্ত জীবনযাত্রার নির্দেশনা যোগ করে।",
+    helpStep5: "ব্যক্তিগতকৃত হ্যান্ডআউট তৈরি করতে “পরামর্শ পরিকল্পনা তৈরি করুন” ক্লিক করুন।",
+    helpStep6: "পরিকল্পনা পর্যালোচনা করুন, তারপর রোগীকে দিতে প্রিন্ট / PDF হিসেবে সংরক্ষণ করুন ক্লিক করুন।",
+    helpTip: "💡 টিপ: উপরের ড্রপডাউন ব্যবহার করে যেকোনো সময় ভাষা পরিবর্তন করুন। ভাষা পরিবর্তন করলে আপনার ইনপুট না হারিয়ে পরিকল্পনা পুনরায় রেন্ডার হয়।",
+    helpDontShow: "এটি আবার দেখাবেন না",
+    helpGotIt: "বুঝেছি",
 
     metaName: "নাম",
     metaId: "ID",
@@ -794,6 +992,12 @@ function applyStaticTranslations() {
   document.querySelectorAll('[data-i18n]').forEach(el => {
     el.textContent = t(el.dataset.i18n);
   });
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => {
+    el.setAttribute('aria-label', t(el.dataset.i18nAria));
+  });
+  document.querySelectorAll('[data-i18n-title]').forEach(el => {
+    el.setAttribute('title', t(el.dataset.i18nTitle));
+  });
   document.documentElement.lang = currentLang;
 }
 
@@ -822,7 +1026,7 @@ function formatDate(iso) {
 }
 
 /* ================================================================== */
-/*  PLAN BUILDER — now actually branches on dedType & severity        */
+/*  PLAN BUILDER                                                      */
 /* ================================================================== */
 function buildPlanHTML() {
   const eyeLabel     = labelText('eye');
@@ -830,9 +1034,9 @@ function buildPlanHTML() {
   const sevLabel     = labelText('severity');
   const screenLabel  = labelText('screenHours');
 
-  const dedTypeVal  = document.getElementById('dedType').value;    // mixed | aqueous | evaporative
-  const severityVal = document.getElementById('severity').value;   // mild | moderate | severe
-  const screenVal   = document.getElementById('screenHours').value; // low | mid | high
+  const dedTypeVal  = document.getElementById('dedType').value;
+  const severityVal = document.getElementById('severity').value;
+  const screenVal   = document.getElementById('screenHours').value;
 
   const symptoms = getChecked('symptoms');
   const risks    = getChecked('riskFactors');
@@ -841,7 +1045,6 @@ function buildPlanHTML() {
   const patientId   = document.getElementById('patientId').value.trim();
   const visitDate   = document.getElementById('visitDate').value;
 
-  /* ---------- meta line ---------- */
   const metaParts = [];
   if (patientName) metaParts.push(`${t('metaName')}: ${patientName}`);
   if (patientId)   metaParts.push(`${t('metaId')}: ${patientId}`);
@@ -854,7 +1057,6 @@ function buildPlanHTML() {
     ? metaParts.join(' · ') + '<br>' + profileLine
     : profileLine;
 
-  /* ---------- top alerts ---------- */
   const alerts = [];
   if (symptoms.includes('light')) alerts.push(t('topAlertLight'));
   if (severityVal === 'severe')   alerts.push(t('topAlertSevere'));
@@ -862,15 +1064,11 @@ function buildPlanHTML() {
     ? `<div class="alert-strong">${alerts.join('<br>')}</div>`
     : '';
 
-  /* ---------- type flags ---------- */
   const isEvap = (dedTypeVal === 'evaporative' || dedTypeVal === 'mixed');
   const isAq   = (dedTypeVal === 'aqueous'      || dedTypeVal === 'mixed');
 
   let html = topAlert;
 
-  /* ================================================================
-     1. Education
-     ================================================================ */
   html += `
     <div class="plan-section">
       <h3>${t('sec1Title')}</h3>
@@ -884,17 +1082,12 @@ function buildPlanHTML() {
     </div>
   `;
 
-  /* ================================================================
-     2. Lifestyle & Environment — symptom-aware
-     ================================================================ */
   html += `<div class="plan-section"><h3>${t('sec2Title')}</h3><ul>`;
-
   if (risks.includes('screen') || screenVal === 'mid' || screenVal === 'high') {
     html += `<li>${t('sec2Screen')}</li>`;
   }
   if (risks.includes('aircon'))    html += `<li>${t('sec2Env')}</li>`;
   if (risks.includes('smoke'))     html += `<li>${t('sec2Smoke')}</li>`;
-  // Contact-lens advice fires on risk factor OR symptom
   if (risks.includes('contactLens') || symptoms.includes('contact')) {
     html += `<li>${t('sec2Lens')}</li>`;
   }
@@ -903,57 +1096,33 @@ function buildPlanHTML() {
   if (risks.includes('age') || risks.includes('autoimmune')) {
     html += `<li>${t('sec2Systemic')}</li>`;
   }
-
   html += `<li>${t('sec2Diet')}</li>`;
   html += `<li>${t('sec2Sleep')}</li>`;
-
-  // Symptom-driven lifestyle bullets
   if (symptoms.includes('light'))   html += `<li>${t('sec2Light')}</li>`;
   if (symptoms.includes('redness')) html += `<li>${t('sec2Redness')}</li>`;
   if (symptoms.includes('tired'))   html += `<li>${t('sec2Tired')}</li>`;
-
   html += `</ul></div>`;
 
-  /* ================================================================
-     3. Daily Home Therapy — dedType-tailored
-     ================================================================ */
   html += `<div class="plan-section"><h3>${t('sec3Title')}</h3><ul>`;
-
-  // Warm compress is generally useful — keep for all types
   html += `<li>${t('sec3Warm')}</li>`;
-
-  // MGD-specific hygiene + massage only for evaporative / mixed
   if (isEvap) {
     html += `<li>${t('sec3Hygiene')}</li>`;
     html += `<li>${t('sec3Massage')}</li>`;
   }
-
   html += `<li>${t('sec3TearsBase')}</li>`;
-
-  // Evaporative / mixed → lipid drop emphasis
   if (isEvap) html += `<li>${t('sec3TearsLipid')}</li>`;
-
-  // Aqueous / mixed → frequent lubrication emphasis
-  if (isAq) html += `<li>${t('sec3Aqueous')}</li>`;
-
-  // Symptom-specific therapy tips
+  if (isAq)   html += `<li>${t('sec3Aqueous')}</li>`;
   if (symptoms.includes('gritty'))  html += `<li>${t('sec3Gritty')}</li>`;
   if (symptoms.includes('burning')) html += `<li>${t('sec3Burning')}</li>`;
   if (symptoms.includes('blurred')) html += `<li>${t('sec3Blurred')}</li>`;
   if (symptoms.includes('watery'))  html += `<li>${t('sec3Watery')}</li>`;
-
-  // Severe → frequent drops + night gel/ointment
-  if (severityVal === 'severe') html += `<li>${t('sec3SevereNote')}</li>`;
-
+  if (severityVal === 'severe')     html += `<li>${t('sec3SevereNote')}</li>`;
   html += `</ul></div>`;
 
-  /* ================================================================
-     4. Follow-Up — severity-tailored
-     ================================================================ */
   let followupBullet;
-  if (severityVal === 'mild')        followupBullet = t('sec4Mild');
+  if (severityVal === 'mild')          followupBullet = t('sec4Mild');
   else if (severityVal === 'moderate') followupBullet = t('sec4Moderate');
-  else                               followupBullet = t('sec4Severe');
+  else                                 followupBullet = t('sec4Severe');
 
   html += `
     <div class="plan-section">
@@ -1002,24 +1171,60 @@ function resetForm() {
 document.getElementById('langSelect').addEventListener('change', (e) => {
   currentLang = e.target.value;
   applyStaticTranslations();
-
-  // Re-render an already-visible plan in the new language without scrolling
   if (document.getElementById('output').style.display === 'block') {
     generatePlan(false);
   }
 });
 
 /* ================================================================== */
+/*  HELP MODAL                                                        */
+/* ================================================================== */
+const helpModal  = document.getElementById('helpModal');
+const helpDontShow = document.getElementById('helpDontShow');
+
+function openHelp() {
+  helpModal.classList.add('active');
+  document.body.style.overflow = 'hidden';
+  // Move focus to the primary button for accessibility
+  setTimeout(() => document.getElementById('helpGotIt').focus(), 100);
+}
+
+function closeHelp() {
+  helpModal.classList.remove('active');
+  document.body.style.overflow = '';
+  if (helpDontShow.checked) {
+    try { localStorage.setItem(HELP_STORAGE_KEY, '1'); } catch (e) {}
+  }
+}
+
+document.getElementById('helpBtn').addEventListener('click', openHelp);
+document.getElementById('helpClose').addEventListener('click', closeHelp);
+document.getElementById('helpGotIt').addEventListener('click', closeHelp);
+helpModal.addEventListener('click', (e) => {
+  if (e.target === helpModal) closeHelp();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && helpModal.classList.contains('active')) closeHelp();
+});
+
+/* ================================================================== */
 /*  INIT                                                              */
 /* ================================================================== */
-// Default visit date to today
 document.getElementById('visitDate').value = new Date().toISOString().slice(0, 10);
 
-// Wire WhatsApp CTA
 document.getElementById('waCta').href =
   `https://wa.me/${WA_NUMBER}?text=${WA_MESSAGE}`;
 
 applyStaticTranslations();
+
+// Auto-open the help modal on first visit only
+(function autoShowHelp() {
+  let seen = false;
+  try { seen = localStorage.getItem(HELP_STORAGE_KEY) === '1'; } catch (e) {}
+  if (!seen) {
+    setTimeout(openHelp, 500);
+  }
+})();
 </script>
 </body>
 </html>
