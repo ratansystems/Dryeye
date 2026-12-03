@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dry Eye Counselling Tool | Ratansystems</title>
+  <style>
+    :root {
+      --primary: #0b5e7c;
+      --primary-dark: #084a61;
+      --bg: #f7f9fb;
+      --card: #ffffff;
+      --border: #dde3e9;
+      --text: #1e2a35;
+      --muted: #5a6b7b;
+      --accent: #e8f2f7;
+      --warn: #fff4e5;
+      --warn-border: #f5c26b;
+      --danger-bg: #fdecea;
+      --danger-border: #d9534f;
+      --danger-text: #7a1f1a;
+      --wa-dark: #1e2a35;
+      --wa-dark-hover: #0f1a22;
+      --wa-green: #25d366;
+      --radius: 10px;
+      --shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 1.5rem;
+    }
+
+    .container { max-width: 960px; margin: 0 auto; }
+
+    /* ---------- Header ---------- */
+    .site-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+    .site-header h1 { font-size: 1.4rem; color: var(--primary); font-weight: 650; }
+    .header-right { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+    .site-header a {
+      font-size: 0.85rem;
+      color: var(--primary);
+      text-decoration: none;
+      border: 1px solid var(--primary);
+      padding: 0.35rem 0.9rem;
+      border-radius: 999px;
+      transition: background 0.2s;
+    }
+    .site-header a:hover { background: var(--primary); color: #fff; }
+
+    .lang-select {
+      font-size: 0.82rem;
+      padding: 0.35rem 0.5rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .lang-select:focus { outline: none; border-color: var(--primary); }
+
+    /* ---------- Cards ---------- */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.25rem 1.4rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .card h2 {
+      font-size: 1rem;
+      color: var(--primary);
+      margin-bottom: 0.9rem;
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: 0.4rem;
+    }
+
+    .card h3 {
+      font-size: 0.88rem;
+      color: var(--primary-dark);
+      margin: 0.9rem 0 0.4rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    /* ---------- Form ---------- */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 0.75rem 1.25rem;
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 0.25rem; }
+
+    .form-group label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .form-group select,
+    .form-group input[type="text"],
+    .form-group input[type="date"] {
+      padding: 0.45rem 0.6rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.88rem;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+      transition: border 0.2s;
+    }
+    .form-group select:focus,
+    .form-group input:focus { border-color: var(--primary); }
+
+    .checkbox-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 0.35rem 1rem;
+      margin-top: 0.3rem;
+    }
+    .checkbox-grid label {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.85rem;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .checkbox-grid input[type="checkbox"] {
+      accent-color: var(--primary);
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 1rem;
+    }
+
+    .btn {
+      padding: 0.55rem 1.3rem;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-secondary {
+      background: #fff;
+      color: var(--primary);
+      border: 1px solid var(--primary);
+    }
+    .btn-secondary:hover { background: var(--accent); }
+    .btn:active { transform: scale(0.98); }
+
+    /* ---------- WhatsApp CTA ---------- */
+    .wa-cta {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: var(--wa-dark);
+      color: #fff;
+      padding: 0.8rem 1rem;
+      border-radius: 8px;
+      margin-top: 1.1rem;
+      text-decoration: none;
+      font-size: 0.85rem;
+      line-height: 1.35;
+      transition: background 0.2s;
+    }
+    .wa-cta:hover { background: var(--wa-dark-hover); }
+    .wa-cta .wa-icon {
+      background: var(--wa-green);
+      color: #fff;
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+    .wa-cta strong { color: #fff; display: block; }
+    .wa-cta .wa-sub { color: #c8d2dc; font-size: 0.8rem; }
+    .wa-cta .wa-arrow {
+      margin-left: auto;
+      color: var(--wa-green);
+      font-weight: 700;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    /* ---------- Output ---------- */
+    #output { display: none; }
+
+    .plan-header {
+      background: var(--accent);
+      border-radius: var(--radius);
+      padding: 1rem 1.2rem;
+      margin-bottom: 1rem;
+    }
+    .plan-header p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 0.2rem;
+    }
+
+    .plan-section {
+      margin-bottom: 1rem;
+      padding-bottom: 0.8rem;
+      border-bottom: 1px dashed var(--border);
+    }
+    .plan-section:last-child { border-bottom: none; margin-bottom: 0; }
+
+    .plan-section h3 {
+      font-size: 0.92rem;
+      color: var(--primary);
+      margin-bottom: 0.4rem;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .plan-section ul {
+      padding-left: 1.2rem;
+      font-size: 0.87rem;
+    }
+    .plan-section li { margin-bottom: 0.3rem; }
+
+    .alert-box {
+      background: var(--warn);
+      border-left: 4px solid var(--warn-border);
+      padding: 0.7rem 1rem;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      margin-top: 0.6rem;
+    }
+
+    .alert-strong {
+      background: var(--danger-bg);
+      border-left: 4px solid var(--danger-border);
+      color: var(--danger-text);
+      padding: 0.7rem 1rem;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    .muted-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 0.8rem;
+      font-style: italic;
+    }
+
+    /* ---------- Print-only ---------- */
+    .print-only { display: none; }
+
+    /* ---------- Print ---------- */
+    @media print {
+      body { background: #fff; padding: 0; }
+      .site-header, .btn-row, .no-print { display: none !important; }
+      .card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
+      #output { display: block !important; }
+      .print-only {
+        display: block;
+        margin-top: 1rem;
+        padding-top: 0.6rem;
+        border-top: 1px solid #ccc;
+        font-size: 0.72rem;
+        color: #555;
+        font-style: italic;
+        line-height: 1.4;
+      }
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 0.9rem; }
+      .form-grid { grid-template-columns: 1fr; }
+      .checkbox-grid { grid-template-columns: 1fr 1fr; }
+      .header-right { width: 100%; justify-content: space-between; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- ============ HEADER ============ -->
+  <header class="site-header">
+    <h1 data-i18n="headerTitle">Dry Eye Counselling Tool</h1>
+    <div class="header-right">
+      <select id="langSelect" class="lang-select" aria-label="Language">
+        <option value="en">English</option>
+        <option value="as">অসমীয়া</option>
+        <option value="bn">বাংলা</option>
+      </select>
+      <a href="https://iol.ratansystems.in/" target="_blank" rel="noopener" data-i18n="backLink">← Back to IOL Recommender</a>
+    </div>
+  </header>
+
+  <!-- ============ INPUT FORM ============ -->
+  <div class="card no-print">
+    <h2 data-i18n="sectionPatientProfile">Patient Profile &amp; Symptoms</h2>
+
+    <!-- --- Optional patient details for printed handout --- -->
+    <h3 data-i18n="patientDetailsHeading">Patient Details (for printed handout)</h3>
+    <div class="form-grid" style="margin-bottom:0.9rem;">
+      <div class="form-group">
+        <label for="patientName" data-i18n="labelPatientName">Patient Name (optional)</label>
+        <input type="text" id="patientName" placeholder="—">
+      </div>
+      <div class="form-group">
+        <label for="patientId" data-i18n="labelPatientId">Patient ID (optional)</label>
+        <input type="text" id="patientId" placeholder="—">
+      </div>
+      <div class="form-group">
+        <label for="visitDate" data-i18n="labelDate">Date</label>
+        <input type="date" id="visitDate">
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="eye" data-i18n="labelEye">Eye(s) Affected</label>
+        <select id="eye">
+          <option value="both" data-i18n="optBothEyes">Both eyes</option>
+          <option value="od" data-i18n="optRightEye">Right eye (OD)</option>
+          <option value="os" data-i18n="optLeftEye">Left eye (OS)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="dedType" data-i18n="labelDedType">Suspected Dry Eye Type</label>
+        <select id="dedType">
+          <option value="mixed" data-i18n="optMixed">Mixed / Unknown</option>
+          <option value="aqueous" data-i18n="optAqueous">Aqueous-deficient</option>
+          <option value="evaporative" data-i18n="optEvaporative">Evaporative (MGD / lipid)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="severity" data-i18n="labelSeverity">Symptom Severity</label>
+        <select id="severity">
+          <option value="mild" data-i18n="optMild">Mild – occasional, self-manageable</option>
+          <option value="moderate" selected data-i18n="optModerate">Moderate – daily impact, needs treatment</option>
+          <option value="severe" data-i18n="optSevere">Severe – constant, vision affected</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="screenHours" data-i18n="labelScreen">Daily Screen Time</label>
+        <select id="screenHours">
+          <option value="low" data-i18n="optScreenLow">&lt; 2 hours</option>
+          <option value="mid" selected data-i18n="optScreenMid">2–6 hours</option>
+          <option value="high" data-i18n="optScreenHigh">&gt; 6 hours</option>
+        </select>
+      </div>
+    </div>
+
+    <h3 data-i18n="symptomsHeading">Symptoms (check all that apply)</h3>
+    <div class="checkbox-grid" id="symptoms">
+      <label><input type="checkbox" value="gritty" checked> <span data-i18n="symGritty">Gritty / sandy sensation</span></label>
+      <label><input type="checkbox" value="burning"> <span data-i18n="symBurning">Burning / stinging</span></label>
+      <label><input type="checkbox" value="watery"> <span data-i18n="symWatery">Watery eyes (reflex tearing)</span></label>
+      <label><input type="checkbox" value="blurred"> <span data-i18n="symBlurred">Fluctuating / blurred vision</span></label>
+      <label><input type="checkbox" value="tired"> <span data-i18n="symTired">Tired / heavy eyes</span></label>
+      <label><input type="checkbox" value="redness"> <span data-i18n="symRedness">Redness / irritation</span></label>
+      <label><input type="checkbox" value="contact"> <span data-i18n="symContact">Contact-lens discomfort</span></label>
+      <label><input type="checkbox" value="light"> <span data-i18n="symLight">Light sensitivity</span></label>
+    </div>
+
+    <h3 data-i18n="riskHeading">Risk Factors &amp; Triggers</h3>
+    <div class="checkbox-grid" id="riskFactors">
+      <label><input type="checkbox" value="screen" checked> <span data-i18n="riskScreen">Prolonged screen use</span></label>
+      <label><input type="checkbox" value="aircon"> <span data-i18n="riskAircon">Air-conditioned / heated environment</span></label>
+      <label><input type="checkbox" value="smoke"> <span data-i18n="riskSmoke">Smoking / smoke exposure</span></label>
+      <label><input type="checkbox" value="contactLens"> <span data-i18n="riskContactLens">Contact lens wear</span></label>
+      <label><input type="checkbox" value="makeup"> <span data-i18n="riskMakeup">Eye makeup / eyelash extensions</span></label>
+      <label><input type="checkbox" value="medication"> <span data-i18n="riskMedication">Medications (antihistamines, antidepressants, etc.)</span></label>
+      <label><input type="checkbox" value="age"> <span data-i18n="riskAge">Age &gt; 50 / hormonal changes</span></label>
+      <label><input type="checkbox" value="autoimmune"> <span data-i18n="riskAutoimmune">Autoimmune / inflammatory condition</span></label>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="generatePlan()" data-i18n="btnGenerate">Generate Counselling Plan</button>
+      <button class="btn btn-secondary" onclick="resetForm()" data-i18n="btnReset">Reset</button>
+    </div>
+
+    <!-- --- Lead-gen CTA (WhatsApp) --- -->
+    <a id="waCta" class="wa-cta" href="#" target="_blank" rel="noopener">
+      <span class="wa-icon">💬</span>
+      <span>
+        <strong data-i18n="waTitle">Want this as your own branded portal?</strong>
+        <span class="wa-sub" data-i18n="waText">Request a custom portal on WhatsApp</span>
+      </span>
+      <span class="wa-arrow">→</span>
+    </a>
+  </div>
+
+  <!-- ============ OUTPUT ============ -->
+  <div id="output">
+    <div class="card">
+      <div class="plan-header">
+        <strong data-i18n="planTitle">Personalised Dry Eye Counselling Plan</strong>
+        <p id="planMeta"></p>
+      </div>
+      <div id="planBody"></div>
+
+      <!-- Print-only disclaimer + attribution -->
+      <footer class="print-only" data-i18n="printFooter">
+        This counselling plan is for patient education only and does not replace clinical advice.
+        Clinical diagnosis and treatment decisions remain the responsibility of the eye-care professional.
+        © Ratansystems.
+      </footer>
+    </div>
+
+    <div class="btn-row no-print" style="margin-bottom:1.5rem;">
+      <button class="btn btn-primary" onclick="window.print()" data-i18n="btnPrint">🖨️ Print / Save as PDF</button>
+      <button class="btn btn-secondary" onclick="window.scrollTo({top:0,behavior:'smooth'})" data-i18n="btnEdit">← Edit Inputs</button>
+    </div>
+  </div>
+
+  <!-- ============ FOOTER (screen only) ============ -->
+  <p class="muted-note no-print">
+    <span data-i18n="footerNote">This tool is for counselling support only. Clinical diagnosis and treatment decisions remain the responsibility of the eye-care professional.</span>
+    <br>© Ratansystems · <a href="https://ratansystems.in/" style="color:var(--primary);">ratansystems.in</a>
+  </p>
+
+</div>
+
+<script>
+/* ================================================================== */
+/*  CONFIG — replace with the real WhatsApp business number           */
+/*  (country code + number, digits only — e.g. '919876543210')        */
+/* ================================================================== */
+const WA_NUMBER = '918638370107';
+const WA_MESSAGE = encodeURIComponent(
+  'Hi Ratan, I would like to request a custom clinical portal for my practice.'
+);
+
+/* ================================================================== */
+/*  TRANSLATIONS                                                      */
+/*  NOTE: Assamese & Bengali strings should be reviewed by a native   */
+/*  medical translator before production use.                        */
+/* ================================================================== */
+const translations = {
+  en: {
+    headerTitle: "Dry Eye Counselling Tool",
+    backLink: "← Back to IOL Recommender",
+    sectionPatientProfile: "Patient Profile & Symptoms",
+    patientDetailsHeading: "Patient Details (for printed handout)",
+    labelPatientName: "Patient Name (optional)",
+    labelPatientId: "Patient ID (optional)",
+    labelDate: "Date",
+    labelEye: "Eye(s) Affected",
+    optBothEyes: "Both eyes",
+    optRightEye: "Right eye (OD)",
+    optLeftEye: "Left eye (OS)",
+    labelDedType: "Suspected Dry Eye Type",
+    optMixed: "Mixed / Unknown",
+    optAqueous: "Aqueous-deficient",
+    optEvaporative: "Evaporative (MGD / lipid)",
+    labelSeverity: "Symptom Severity",
+    optMild: "Mild – occasional, self-manageable",
+    optModerate: "Moderate – daily impact, needs treatment",
+    optSevere: "Severe – constant, vision affected",
+    labelScreen: "Daily Screen Time",
+    optScreenLow: "< 2 hours",
+    optScreenMid: "2–6 hours",
+    optScreenHigh: "> 6 hours",
+    symptomsHeading: "Symptoms (check all that apply)",
+    symGritty: "Gritty / sandy sensation",
+    symBurning: "Burning / stinging",
+    symWatery: "Watery eyes (reflex tearing)",
+    symBlurred: "Fluctuating / blurred vision",
+    symTired: "Tired / heavy eyes",
+    symRedness: "Redness / irritation",
+    symContact: "Contact-lens discomfort",
+    symLight: "Light sensitivity",
+    riskHeading: "Risk Factors & Triggers",
+    riskScreen: "Prolonged screen use",
+    riskAircon: "Air-conditioned / heated environment",
+    riskSmoke: "Smoking / smoke exposure",
+    riskContactLens: "Contact lens wear",
+    riskMakeup: "Eye makeup / eyelash extensions",
+    riskMedication: "Medications (antihistamines, antidepressants, etc.)",
+    riskAge: "Age > 50 / hormonal changes",
+    riskAutoimmune: "Autoimmune / inflammatory condition",
+    btnGenerate: "Generate Counselling Plan",
+    btnReset: "Reset",
+    btnPrint: "🖨️ Print / Save as PDF",
+    btnEdit: "← Edit Inputs",
+    footerNote: "This tool is for counselling support only. Clinical diagnosis and treatment decisions remain the responsibility of the eye-care professional.",
+    printFooter: "This counselling plan is for patient education only and does not replace clinical advice. Clinical diagnosis and treatment decisions remain the responsibility of the eye-care professional. © Ratansystems · iol.ratansystems.in",
+    waTitle: "Want this as your own branded portal?",
+    waText: "Request a custom portal on WhatsApp",
+
+    /* meta */
+    metaName: "Name",
+    metaId: "ID",
+    metaDate: "Date",
+    screenUseMeta: "Screen use",
+    planTitle: "Personalised Dry Eye Counselling Plan",
+
+    /* section 1 */
+    sec1Title: "1. Understanding Dry Eye Disease (DED)",
+    sec1Para: 'Dry eye is a <strong>chronic, multifactorial condition</strong> where the tear film becomes unstable and the ocular surface is no longer protected. It is not simply a “lack of tears” — inflammation and tear-film instability play central roles. Consistent, long-term management is key.',
+    sec1B1: '<strong>Tear film has three layers</strong> (water, oil, mucin) that work together to keep the eye comfortable and vision clear. When any layer is disrupted, dryness symptoms occur.',
+    sec1B2: 'DED is often <strong>chronic</strong> — like blood pressure or diabetes, it needs ongoing care rather than a one-off “cure.”',
+    sec1B3: 'Treatment aims to <strong>break the cycle of inflammation and tear-film instability</strong>, not just to “wet the eye.”',
+    sec1Key: '💡 <strong>Key message:</strong> Dry eye is manageable with the right daily habits and consistent therapy. Improvement is gradual — stick with the plan even when symptoms ease.',
+
+    /* section 2 */
+    sec2Title: "2. Lifestyle & Environmental Modifications",
+    sec2Screen: '<strong>Screen use:</strong> Follow the <strong>20-20-20 rule</strong> (every 20 min, look 20 ft away for 20 sec). Add <strong>20 conscious blinks</strong> at each break — blink rate drops significantly during screen work. Position the screen slightly below eye level.',
+    sec2Env: '<strong>Environment:</strong> Avoid direct airflow from air-conditioners, heaters, or fans. Use a humidifier in dry rooms.',
+    sec2Smoke: '<strong>Smoking / smoke:</strong> Avoid all smoke exposure. Smoking destabilises the tear film and worsens symptoms — cessation is strongly advised.',
+    sec2Lens: '<strong>Contact lenses:</strong> Strictly follow lens hygiene. Reduce wear time if symptoms flare. Use rewetting drops and review lens fit / material with your optometrist.',
+    sec2Makeup: '<strong>Cosmetics:</strong> Remove eye makeup thoroughly every night. Avoid eyelash extensions / eyelid procedures that can block meibomian glands.',
+    sec2Med: '<strong>Medications:</strong> Some medicines (antihistamines, antidepressants, diuretics) can worsen dryness. <em>Do not stop prescribed medicines</em> — discuss alternatives with your prescribing doctor.',
+    sec2Systemic: '<strong>Systemic health:</strong> Manage underlying conditions (e.g., autoimmune disease, hormonal changes) in partnership with your physician.',
+    sec2Diet: '<strong>Diet &amp; hydration:</strong> Eat an anti-inflammatory diet rich in omega-3 fatty acids (oily fish, flaxseed), vitamins A, C, E, and stay well hydrated. Limit excess caffeine and alcohol.',
+    sec2Sleep: '<strong>Sleep:</strong> Aim for adequate, regular sleep — fatigue worsens dry eye symptoms.',
+    sec2Light: '<strong>Light sensitivity:</strong> Wear sunglasses outdoors and a wide-brim hat. If light sensitivity is new, severe, or worsening, seek eye review.',
+    sec2Redness: '<strong>Redness:</strong> Avoid “redness-relief” drops (vasoconstrictors) — they can cause rebound redness. Use lubricating drops instead.',
+    sec2Tired: '<strong>Tired / heavy eyes:</strong> Take regular visual breaks, ensure adequate sleep, and avoid prolonged near work without breaks.',
+
+    /* section 3 */
+    sec3Title: "3. Daily Home Therapy",
+    sec3Warm: '<strong>Warm compress:</strong> Apply a clean, warm (not hot) compress to closed eyelids for <strong>5–10 minutes once or twice daily</strong>. This soothes the lids and, where meibomian glands are involved, helps soften oil secretions.',
+    sec3Hygiene: '<strong>Lid hygiene:</strong> Gently clean the lid margins daily with a commercial lid wipe or diluted baby shampoo. This is especially important if meibomian gland dysfunction (MGD) is suspected.',
+    sec3Massage: '<strong>Lid massage:</strong> After the warm compress, gently massage the eyelids (towards the lashes) to express thickened oil.',
+    sec3TearsBase: '<strong>Artificial tears:</strong> Use preservative-free lubricating drops regularly — not just when symptoms are bad. If drops sting, try a different formulation.',
+    sec3TearsLipid: '<strong>Lipid-containing drops:</strong> For MGD / evaporative dry eye, lipid-based drops may be more helpful as they support the oil layer of the tear film.',
+    sec3Aqueous: '<strong>Frequent lubrication:</strong> For aqueous-deficient dry eye, use preservative-free artificial tears regularly (e.g., 4–6 times daily) rather than only when symptoms are severe.',
+    sec3Gritty: '<strong>Gritty / sandy sensation:</strong> A lubricant gel or ointment at bedtime provides longer-lasting relief, especially on waking.',
+    sec3Burning: '<strong>Burning / stinging:</strong> Prefer preservative-free drops, and try a cool compress for soothing relief.',
+    sec3Blurred: '<strong>Vision fluctuation:</strong> Blurred vision that clears on blinking is a classic dry-eye sign. Use drops before visually demanding tasks.',
+    sec3Watery: '<strong>Watery eyes:</strong> Reflex tearing is a sign of surface irritation, not “too many tears.” Consistent lubrication often <em>reduces</em> paradoxical watering.',
+    sec3SevereNote: '<strong>Severe symptoms:</strong> Use preservative-free drops more frequently (e.g., every 1–2 hours as needed) and a lubricant gel or ointment at bedtime for longer-lasting overnight relief.',
+
+    /* section 4 */
+    sec4Title: "4. Follow-Up & When to Seek Review",
+    sec4Mild: '<strong>Routine review:</strong> Schedule a follow-up in <strong>3–6 months</strong> to assess symptom control and treatment adherence.',
+    sec4Moderate: '<strong>Routine review:</strong> Schedule a follow-up in <strong>4–8 weeks</strong> to assess symptom control and adjust therapy.',
+    sec4Severe: '<strong>Close review:</strong> Schedule a follow-up in <strong>2–4 weeks</strong>. Severe DED needs active monitoring and may require escalation by your eye-care professional.',
+    sec4Earlier: '<strong>Earlier review if:</strong> symptoms worsen significantly, vision does not clear on blinking, new redness or pain develops, or there is no improvement after 4–6 weeks of consistent home therapy.',
+    sec4Adherence: '<strong>Adherence tip:</strong> Link drop use to daily routines (e.g., brushing teeth, meals). Set phone reminders. Written action plans improve long-term compliance.',
+    sec4RedFlags: '⚠️ <strong>Red flags:</strong> Sudden vision loss, severe eye pain, marked redness, or sensitivity to light should prompt urgent assessment — these may indicate more than simple dry eye.',
+
+    /* top alerts */
+    topAlertLight: '⚠️ <strong>Light sensitivity reported:</strong> If this is new, severe, or accompanied by pain or vision change, seek urgent eye review — it may indicate more than simple dry eye.',
+    topAlertSevere: '⚠️ <strong>Severe symptoms reported:</strong> Close follow-up is recommended. Please discuss escalation options with your eye-care professional.'
+  },
+
+  as: {
+    headerTitle: "শুষ্ক চকু পৰামৰ্শদান সঁজুলি",
+    backLink: "← IOL পৰামৰ্শদাতালৈ উভতি যাওক",
+    sectionPatientProfile: "ৰোগীৰ প্ৰফাইল আৰু লক্ষণসমূহ",
+    patientDetailsHeading: "ৰোগীৰ তথ্য (প্ৰিন্টেড হেণ্ডআউটৰ বাবে)",
+    labelPatientName: "ৰোগীৰ নাম (ঐচ্ছিক)",
+    labelPatientId: "ৰোগী ID (ঐচ্ছিক)",
+    labelDate: "তাৰিখ",
+    labelEye: "আক্ৰান্ত চকু",
+    optBothEyes: "দুয়োটা চকু",
+    optRightEye: "সোঁ চকু (OD)",
+    optLeftEye: "বাওঁ চকু (OS)",
+    labelDedType: "সন্দেহজনক শুষ্ক চকুৰ প্ৰকাৰ",
+    optMixed: "মিশ্ৰিত / অজ্ঞাত",
+    optAqueous: "জলীয়-অভাৱজনিত",
+    optEvaporative: "বাষ্পীভৱনশীল (MGD / লিপিড)",
+    labelSeverity: "লক্ষণৰ তীব্ৰতা",
+    optMild: "লঘু – মাজে মাজে, নিজে পৰিচালনা কৰিব পৰা",
+    optModerate: "মধ্যম – দৈনিক প্ৰভাৱ, চিকিৎসাৰ প্ৰয়োজন",
+    optSevere: "তীব্ৰ – অৱিৰত, দৃষ্টিত প্ৰভাৱ পৰে",
+    labelScreen: "দৈনিক স্ক্ৰীণ সময়",
+    optScreenLow: "< ২ ঘণ্টা",
+    optScreenMid: "২–৬ ঘণ্টা",
+    optScreenHigh: "> ৬ ঘণ্টা",
+    symptomsHeading: "লক্ষণসমূহ (প্ৰযোজ্য সকলো বাছনি কৰক)",
+    symGritty: "বালি / কণিকা থকা অনুভূতি",
+    symBurning: "জ্বলা / খোঁচা মৰা",
+    symWatery: "পানী ওলোৱা চকু (প্ৰতিবিম্ব চকুপানী)",
+    symBlurred: "ওলোৱা-সোলোৱা / ধোঁৱা দৃষ্টি",
+    symTired: "ভাগৰুৱা / গধুৰ চকু",
+    symRedness: "ৰঙা / উত্যক্ত",
+    symContact: "কণ্টেক্ট লেন্স অস্বস্তি",
+    symLight: "পোহৰ সংবেদনশীলতা",
+    riskHeading: "বিপদাশংকাৰ কাৰক আৰু ট্ৰিগাৰ",
+    riskScreen: "দীৰ্ঘ সময়ৰ স্ক্ৰীণ ব্যৱহাৰ",
+    riskAircon: "শীততাপ নিয়ন্ত্ৰিত / উত্তপ্ত পৰিৱেশ",
+    riskSmoke: "ধূমপান / ধোঁৱাৰ সংস্পৰ্শ",
+    riskContactLens: "কণ্টেক্ট লেন্স পৰিধান",
+    riskMakeup: "চকুৰ মেকআপ / চকুৰ চুলিৰ এক্সটেনশন",
+    riskMedication: "ঔষধ (এন্টিহিষ্টামিন, এন্টিডিপ্ৰেছেন্ট ইত্যাদি)",
+    riskAge: "বয়স > ৫০ / হৰম'ন পৰিৱৰ্তন",
+    riskAutoimmune: "অটোইমিউন / প্ৰদাহজনিত অৱস্থা",
+    btnGenerate: "পৰামৰ্শ পৰিকল্পনা সৃষ্টি কৰক",
+    btnReset: "ৰিছেট",
+    btnPrint: "🖨️ প্ৰিন্ট / PDF হিচাপে সংৰক্ষণ কৰক",
+    btnEdit: "← ইনপুট সম্পাদনা কৰক",
+    footerNote: "এই সঁজুলিটো কেৱল পৰামৰ্শ সমৰ্থনৰ বাবে। ক্লিনিকেল ৰোগ নিৰ্ণয় আৰু চিকিৎসাৰ সিদ্ধান্ত চকু-যত্ন পেছাদাৰীৰ দায়িত্বত থাকে।",
+    printFooter: "এই পৰামৰ্শ পৰিকল্পনা কেৱল ৰোগী শিক্ষাৰ বাবে আৰু ক্লিনিকেল পৰামৰ্শৰ বিকল্প নহয়। ক্লিনিকেল ৰোগ নিৰ্ণয় আৰু চিকিৎসাৰ সিদ্ধান্ত চকু-যত্ন পেছাদাৰীৰ দায়িত্বত থাকে। © Ratansystems · iol.ratansystems.in",
+    waTitle: "আপোনাৰ নিজৰ ব্ৰেণ্ডেড পৰ্টেল হিচাপে বিচাৰে?",
+    waText: "WhatsApp ত এটা কাষ্টম পৰ্টেল অনুৰোধ কৰক",
+
+    metaName: "নাম",
+    metaId: "ID",
+    metaDate: "তাৰিখ",
+    screenUseMeta: "স্ক্ৰীণ ব্যৱহাৰ",
+    planTitle: "ব্যক্তিগতকৃত শুষ্ক চকু পৰামৰ্শ পৰিকল্পনা",
+
+    sec1Title: "১. শুষ্ক চকু ৰোগ (DED) বুজি লোৱা",
+    sec1Para: 'শুষ্ক চকু এটা <strong>দীৰ্ঘম্যাদী, বহু-কাৰকীয় অৱস্থা</strong> য\'ত চকুপানীৰ আৱৰণ অস্থিৰ হৈ পৰে আৰু চকুৰ পৃষ্ঠ সুৰক্ষিত নাথাকে। ই কেৱল "চকুপানীৰ অভাৱ" নহয় — প্ৰদাহ আৰু চকুপানী-আৱৰণৰ অস্থিৰতাই কেন্দ্ৰীয় ভূমিকা লয়। ধাৰাবাহিক, দীৰ্ঘম্যাদী পৰিচালনা মূল চাবিকাঠি।',
+    sec1B1: '<strong>চকুপানীৰ আৱৰণত তিনিটা স্তৰ থাকে</strong> (পানী, তেল, মিউচিন) যিয়ে একেলগে চকু আৰামদায়ক আৰু দৃষ্টি স্পষ্ট ৰাখে। যিকোনো স্তৰ বিঘ্নিত হ\'লে শুকানতাৰ লক্ষণ দেখা দিয়ে।',
+    sec1B2: 'DED প্ৰায়ে <strong>দীৰ্ঘম্যাদী</strong> — ৰক্তচাপ বা মধুমেহৰ দৰে, ইয়াক এক-বাৰৰ "নিৰাময়"ৰ পৰিৱৰ্তে চলি থকা যত্নৰ প্ৰয়োজন।',
+    sec1B3: 'চিকিৎসাৰ লক্ষ্য হৈছে <strong>প্ৰদাহ আৰু চকুপানী-আৱৰণৰ অস্থিৰতাৰ চক্ৰ ভাঙি পেলোৱা</strong>, কেৱল চকু "তিতা" কৰা নহয়।',
+    sec1Key: '💡 <strong>মূল বাৰ্তা:</strong> সঠিক দৈনিক অভ্যাস আৰু ধাৰাবাহিক চিকিৎসাৰ সৈতে শুষ্ক চকু পৰিচালনা কৰিব পৰা যায়। উন্নতি ক্ৰমান্বয়ে হয় — লক্ষণ কমি গ\'লেও পৰিকল্পনা চলাই ৰাখক।',
+
+    sec2Title: "২. জীৱনশৈলী আৰু পৰিৱেশগত সাল-সলনি",
+    sec2Screen: '<strong>স্ক্ৰীণ ব্যৱহাৰ:</strong> <strong>২০-২০-২০ নিয়ম</strong> অনুসৰণ কৰক (প্ৰতি ২০ মিনিটত, ২০ ফুট দূৰলৈ ২০ ছেকেণ্ড চাওক)। প্ৰতিটো বিৰতিৰে <strong>২০ বাৰ সচেতনভাৱে পলক পেলাওক</strong> — স্ক্ৰীণ কামৰ সময়ত পলকৰ হাৰ উল্লেখযোগ্যভাবে কমি যায়। স্ক্ৰীণ চকুৰ পৰা অলপ তলত ৰাখক।',
+    sec2Env: '<strong>পৰিৱেশ:</strong> শীততাপ নিয়ন্ত্ৰক, হিটাৰ বা ফেনৰ পৰা পোনপটীয়া বতাহ এৰাই চলক। শুকান ৰুমত হিউমিডিফায়াৰ ব্যৱহাৰ কৰক।',
+    sec2Smoke: '<strong>ধূমপান / ধোঁৱা:</strong> সকলো ধোঁৱাৰ সংস্পৰ্শ এৰাই চলক। ধূমপানে চকুপানীৰ আৱৰণ অস্থিৰ কৰে আৰু লক্ষণ বেয়া কৰে — ধূমপান এৰাটো দৃঢ়ভাৱে পৰামৰ্শ দিয়া হয়।',
+    sec2Lens: '<strong>কণ্টেক্ট লেন্স:</strong> লেন্স পৰিচ্ছন্নতা কঠোৰভাৱে অনুসৰণ কৰক। লক্ষণ বৃদ্ধি হ\'লে পৰিধানৰ সময় কমাওক। ৰিৱেটিং ড্ৰপ ব্যৱহাৰ কৰক আৰু আপোনাৰ অপ্টোমেট্ৰিষ্টৰ সৈতে লেন্স ফিট / সামগ্ৰী পৰ্যালোচনা কৰক।',
+    sec2Makeup: '<strong>প্ৰসাধন:</strong> প্ৰতিদিনে চকুৰ মেকআপ ভালদৰে আঁতৰাওক। চকুৰ চুলিৰ এক্সটেনশন / চকুৰ পাপৰিৰ পদ্ধতি এৰাই চলক যিয়ে মেইব\'মিয়ান গ্ৰন্থি অৱৰোধ কৰিব পাৰে।',
+    sec2Med: '<strong>ঔষধ:</strong> কিছুমান ঔষধে (এন্টিহিষ্টামিন, এন্টিডিপ্ৰেছেন্ট, ডাইইউৰেটিক) শুকানতা বেয়া কৰিব পাৰে। <em>নিৰ্ধাৰিত ঔষধ বন্ধ নকৰিব</em> — আপোনাৰ প্ৰেছক্ৰাইবিং ডাক্তৰৰ সৈতে বিকল্প আলোচনা কৰক।',
+    sec2Systemic: '<strong>পদ্ধতিগত স্বাস্থ্য:</strong> অন্তৰ্নিহিত অৱস্থা (যেনে, অটোইমিউন ৰোগ, হৰম\'ন পৰিৱৰ্তন) আপোনাৰ চিকিৎসকৰ সৈতে অংশীদাৰিত্বত পৰিচালনা কৰক।',
+    sec2Diet: '<strong>খাদ্য আৰু জলসিঞ্চন:</strong> অমেগা-৩ ফেটি এচিড (তেলযুক্ত মাছ, ফ্লেক্সচীড), ভিটামিন A, C, E ৰে সমৃদ্ধ প্ৰদাহবিৰোধী খাদ্য খাওক আৰু ভালদৰে হাইড্ৰেটেড থাকক। অত্যধিক কেফিন আৰু এলকহল সীমিত কৰক।',
+    sec2Sleep: '<strong>টোপনি:</strong> পৰ্যাপ্ত, নিয়মিত টোপনিৰ লক্ষ্য ৰাখক — ভাগৰে শুষ্ক চকুৰ লক্ষণ বেয়া কৰে।',
+    sec2Light: '<strong>পোহৰ সংবেদনশীলতা:</strong> বাহিৰত ছানগ্লাছ আৰু বহল কিনাৰ টুপী পিন্ধক। যদি পোহৰ সংবেদনশীলতা নতুন, তীব্ৰ, বা বেয়া হয়, চকু পৰীক্ষা কৰাওক।',
+    sec2Redness: '<strong>ৰঙা:</strong> "ৰঙা কমোৱা" ড্ৰপ (ভাছ\'কনষ্ট্ৰিক্টৰ) এৰাই চলক — ই পুনৰ ৰঙা কৰিব পাৰে। ইয়াৰ পৰিৱৰ্তে লুব্ৰিকেটিং ড্ৰপ ব্যৱহাৰ কৰক।',
+    sec2Tired: '<strong>ভাগৰুৱা / গধুৰ চকু:</strong> নিয়মীয়া দৃষ্টি বিৰতি লওক, পৰ্যাপ্ত টোপনি নিশ্চিত কৰক, আৰু বিৰতি নোহোৱাকৈ দীৰ্ঘ সময়ৰ ওচৰ কাম এৰাই চলক।',
+
+    sec3Title: "৩. দৈনিক ঘৰুৱা চিকিৎসা",
+    sec3Warm: '<strong>উষ্ণ কম্প্ৰেছ:</strong> পৰিষ্কাৰ, উষ্ণ (গৰম নহয়) কম্প্ৰেছ বন্ধ চকুৰ পাপৰিত <strong>৫–১০ মিনিট দিনত এবাৰ বা দুবাৰ</strong> প্ৰয়োগ কৰক। ই পাপৰি শান্ত কৰে আৰু মেইব\'মিয়ান গ্ৰন্থি জড়িত হ\'লে তেলৰ নিঃসৰণ নৰম কৰাত সহায় কৰে।',
+    sec3Hygiene: '<strong>পাপৰি পৰিচ্ছন্নতা:</strong> প্ৰতিদিনে বাণিজ্যিক পাপৰি ৱাইপ বা পাতল বেবী শেম্পুৰে পাপৰিৰ কাষৰ অংশ মৃদুভাৱে পৰিষ্কাৰ কৰক। মেইব\'মিয়ান গ্ৰন্থি বিকৃতি (MGD) সন্দেহ হ\'লে এইটো বিশেষভাৱে গুৰুত্বপূৰ্ণ।',
+    sec3Massage: '<strong>পাপৰি মালিচ:</strong> উষ্ণ কম্প্ৰেছৰ পিছত, ঘন হোৱা তেল বাহিৰ কৰিবলৈ পাপৰিত মৃদুভাৱে মালিচ কৰক (চকুৰ চুলিৰ ফালে)।',
+    sec3TearsBase: '<strong>কৃত্ৰিম চকুপানী:</strong> প্ৰিজাৰভেটিভ-মুক্ত লুব্ৰিকেটিং ড্ৰপ নিয়মিতভাৱে ব্যৱহাৰ কৰক — কেৱল লক্ষণ বেয়া হ\'লে নহয়। ড্ৰপে জ্বলা কৰিলে অন্য ফৰ্মুলেচন চেষ্টা কৰক।',
+    sec3TearsLipid: '<strong>লিপিড-যুক্ত ড্ৰপ:</strong> MGD / বাষ্পীভৱনশীল শুষ্ক চকুৰ বাবে, লিপিড-আধাৰিত ড্ৰপ বেছি সহায়ক হ\'ব পাৰে কাৰণ ই চকুপানীৰ আৱৰণৰ তেল স্তৰ সমৰ্থন কৰে।',
+    sec3Aqueous: '<strong>ঘন লুব্ৰিকেচন:</strong> জলীয়-অভাৱজনিত শুষ্ক চকুৰ বাবে, কেৱল লক্ষণ তীব্ৰ হ\'লে নহয়, প্ৰিজাৰভেটিভ-মুক্ত কৃত্ৰিম চকুপানী নিয়মিতভাৱে (যেনে, দিনত ৪–৬ বাৰ) ব্যৱহাৰ কৰক।',
+    sec3Gritty: '<strong>বালি / কণিকা থকা অনুভূতি:</strong> ৰাতি শোৱাৰ আগতে লুব্ৰিকেণ্ট জেল বা মলমে দীৰ্ঘস্থায়ী আৰাম দিয়ে, বিশেষকৈ ৰাতিপুৱা উঠাৰ সময়ত।',
+    sec3Burning: '<strong>জ্বলা / খোঁচা মৰা:</strong> প্ৰিজাৰভেটিভ-মুক্ত ড্ৰপ পছন্দ কৰক, আৰু শান্তিৰ বাবে ঠাণ্ডা কম্প্ৰেছ চেষ্টা কৰক।',
+    sec3Blurred: '<strong>দৃষ্টিৰ ওলোৱা-সোলোৱা:</strong> পলক পেলালে পৰিষ্কাৰ হোৱা ধোঁৱা দৃষ্টি শুষ্ক চকুৰ ধ্ৰুপদী লক্ষণ। দৃষ্টিগতভাৱে দাবী কৰা কামৰ আগতে ড্ৰপ ব্যৱহাৰ কৰক।',
+    sec3Watery: '<strong>পানী ওলোৱা চকু:</strong> প্ৰতিবিম্ব চকুপানী পৃষ্ঠৰ উত্যক্ততাৰ লক্ষণ, "অতিৰিক্ত চকুপানী" নহয়। ধাৰাবাহিক লুব্ৰিকেচনে প্ৰায়ে বিপৰীতভাৱে পানী ওলোৱা <em>কমায়</em>।',
+    sec3SevereNote: '<strong>তীব্ৰ লক্ষণ:</strong> প্ৰিজাৰভেটিভ-মুক্ত ড্ৰপ অধিক ঘন ঘন (যেনে, প্ৰয়োজন অনুসৰি প্ৰতি ১–২ ঘণ্টাত) আৰু ৰাতি শোৱাৰ আগতে লুব্ৰিকেণ্ট জেল বা মলম ব্যৱহাৰ কৰক — ৰাতিটোত দীৰ্ঘস্থায়ী আৰামৰ বাবে।',
+
+    sec4Title: "৪. ফলো-আপ আৰু কেতিয়া পুনৰ পৰীক্ষা কৰিব",
+    sec4Mild: '<strong>নিয়মীয়া পৰ্যালোচনা:</strong> লক্ষণ নিয়ন্ত্ৰণ আৰু চিকিৎসাৰ আনুগত্য মূল্যায়ন কৰিবলৈ <strong>৩–৬ মাহত</strong> ফলো-আপ নিৰ্ধাৰণ কৰক।',
+    sec4Moderate: '<strong>নিয়মীয়া পৰ্যালোচনা:</strong> লক্ষণ নিয়ন্ত্ৰণ মূল্যায়ন আৰু চিকিৎসা সমন্বয় কৰিবলৈ <strong>৪–৮ সপ্তাহত</strong> ফলো-আপ নিৰ্ধাৰণ কৰক।',
+    sec4Severe: '<strong>নিকট পৰ্যালোচনা:</strong> <strong>২–৪ সপ্তাহত</strong> ফলো-আপ নিৰ্ধাৰণ কৰক। তীব্ৰ DED ৰ সক্ৰিয় নিৰীক্ষণ প্ৰয়োজন আৰু আপোনাৰ চকু-যত্ন পেছাদাৰীয়ে পৰৱৰ্তী পদক্ষেপৰ প্ৰয়োজন হ\'ব পাৰে।',
+    sec4Earlier: '<strong>আগতে পৰ্যালোচনা যদি:</strong> লক্ষণ উল্লেখযোগ্যভাবে বেয়া হয়, পলক পেলালে দৃষ্টি পৰিষ্কাৰ নহয়, নতুন ৰঙা বা বিষৰ সৃষ্টি হয়, বা ৪–৬ সপ্তাহৰ ধাৰাবাহিক ঘৰুৱা চিকিৎসাৰ পিছতো উন্নতি নহয়।',
+    sec4Adherence: '<strong>আনুগত্য টিপ:</strong> প্ৰতিদিনৰ ৰুটিনৰ সৈতে ড্ৰপ ব্যৱহাৰ সংযুক্ত কৰক (যেনে, দাঁত ব্ৰাছ কৰা, আহাৰ)। ফোনৰ ৰিমাইণ্ডাৰ ছেট কৰক। লিখিত কাৰ্য্য পৰিকল্পনাই দীৰ্ঘম্যাদী আনুগত্য উন্নত কৰে।',
+    sec4RedFlags: '⚠️ <strong>ৰঙা পতাকা:</strong> হঠাৎ দৃষ্টি হেৰুৱা, তীব্ৰ চকুৰ বিষ, উল্লেখযোগ্য ৰঙা, বা পোহৰলৈ সংবেদনশীলতাই জৰুৰী মূল্যায়নৰ প্ৰয়োজন — এইবোৰে সাধাৰণ শুষ্ক চকুৰ বাহিৰে বেছি কিবা এটা সূচাব পাৰে।',
+
+    topAlertLight: '⚠️ <strong>পোহৰ সংবেদনশীলতা জনোৱা হৈছে:</strong> যদি এইটো নতুন, তীব্ৰ, বা বিষ বা দৃষ্টি পৰিৱৰ্তনৰ সৈতে হয়, তৎক্ষণাত চকু পৰীক্ষা কৰাওক — ই সাধাৰণ শুষ্ক চকুৰ বাহিৰে বেছি কিবা এটা সূচাব পাৰে।',
+    topAlertSevere: '⚠️ <strong>তীব্ৰ লক্ষণ জনোৱা হৈছে:</strong> নিকট ফলো-আপৰ পৰামৰ্শ দিয়া হয়। অনুগ্ৰহ কৰি আপোনাৰ চকু-যত্ন পেছাদাৰীৰ সৈতে পৰৱৰ্তী পদক্ষেপ আলোচনা কৰক।'
+  },
+
+  bn: {
+    headerTitle: "শুষ্ক চোখ পরামর্শদান সরঞ্জাম",
+    backLink: "← IOL সুপারিশকারীতে ফিরে যান",
+    sectionPatientProfile: "রোগীর প্রোফাইল ও লক্ষণসমূহ",
+    patientDetailsHeading: "রোগীর তথ্য (প্রিন্টেড হ্যান্ডআউটের জন্য)",
+    labelPatientName: "রোগীর নাম (ঐচ্ছিক)",
+    labelPatientId: "রোগীর ID (ঐচ্ছিক)",
+    labelDate: "তারিখ",
+    labelEye: "আক্রান্ত চোখ",
+    optBothEyes: "উভয় চোখ",
+    optRightEye: "ডান চোখ (OD)",
+    optLeftEye: "বাম চোখ (OS)",
+    labelDedType: "সন্দেহভাজন শুষ্ক চোখের ধরন",
+    optMixed: "মিশ্র / অজানা",
+    optAqueous: "জলীয়-ঘাটতিজনিত",
+    optEvaporative: "বাষ্পীভবনশীল (MGD / লিপিড)",
+    labelSeverity: "লক্ষণের তীব্রতা",
+    optMild: "হালকা – মাঝে মাঝে, নিজে পরিচালনা করা যায়",
+    optModerate: "মাঝারি – দৈনিক প্রভাব, চিকিৎসার প্রয়োজন",
+    optSevere: "তীব্র – অবিরাম, দৃষ্টিতে প্রভাব পড়ে",
+    labelScreen: "দৈনিক স্ক্রিন সময়",
+    optScreenLow: "< ২ ঘণ্টা",
+    optScreenMid: "২–৬ ঘণ্টা",
+    optScreenHigh: "> ৬ ঘণ্টা",
+    symptomsHeading: "লক্ষণসমূহ (প্রযোজ্য সব নির্বাচন করুন)",
+    symGritty: "বালি / কণা থাকা অনুভূতি",
+    symBurning: "জ্বালা / খোঁচা লাগা",
+    symWatery: "জল আসা চোখ (প্রতিবিম্ব অশ্রু)",
+    symBlurred: "ওঠানামা / ঝাপসা দৃষ্টি",
+    symTired: "ক্লান্ত / ভারী চোখ",
+    symRedness: "লালচে / জ্বালা",
+    symContact: "কনট্যাক্ট লেন্স অস্বস্তি",
+    symLight: "আলো সংবেদনশীলতা",
+    riskHeading: "ঝুঁকির কারণ ও ট্রিগার",
+    riskScreen: "দীর্ঘ সময়ের স্ক্রিন ব্যবহার",
+    riskAircon: "শীতাতপ নিয়ন্ত্রিত / উত্তপ্ত পরিবেশ",
+    riskSmoke: "ধূমপান / ধোঁয়ার সংস্পর্শ",
+    riskContactLens: "কনট্যাক্ট লেন্স পরিধান",
+    riskMakeup: "চোখের মেকআপ / চোখের পাপড়ির এক্সটেনশন",
+    riskMedication: "ওষুধ (অ্যান্টিহিস্টামিন, অ্যান্টিডিপ্রেসেন্ট ইত্যাদি)",
+    riskAge: "বয়স > ৫০ / হরমোন পরিবর্তন",
+    riskAutoimmune: "অটোইমিউন / প্রদাহজনিত অবস্থা",
+    btnGenerate: "পরামর্শ পরিকল্পনা তৈরি করুন",
+    btnReset: "রিসেট",
+    btnPrint: "🖨️ প্রিন্ট / PDF হিসেবে সংরক্ষণ করুন",
+    btnEdit: "← ইনপুট সম্পাদনা করুন",
+    footerNote: "এই সরঞ্জামটি কেবল পরামর্শ সমর্থনের জন্য। ক্লিনিক্যাল রোগ নির্ণয় এবং চিকিৎসার সিদ্ধান্ত চোখ-যত্ন পেশাদারের দায়িত্বে থাকে।",
+    printFooter: "এই পরামর্শ পরিকল্পনা কেবল রোগী শিক্ষার জন্য এবং ক্লিনিক্যাল পরামর্শের বিকল্প নয়। ক্লিনিক্যাল রোগ নির্ণয় এবং চিকিৎসার সিদ্ধান্ত চোখ-যত্ন পেশাদারের দায়িত্বে থাকে। © Ratansystems · iol.ratansystems.in",
+    waTitle: "এটি আপনার নিজের ব্র্যান্ডেড পোর্টাল হিসেবে চান?",
+    waText: "WhatsApp-এ একটি কাস্টম পোর্টাল অনুরোধ করুন",
+
+    metaName: "নাম",
+    metaId: "ID",
+    metaDate: "তারিখ",
+    screenUseMeta: "স্ক্রিন ব্যবহার",
+    planTitle: "ব্যক্তিগতকৃত শুষ্ক চোখ পরামর্শ পরিকল্পনা",
+
+    sec1Title: "১. শুষ্ক চোখ রোগ (DED) বোঝা",
+    sec1Para: 'শুষ্ক চোখ একটি <strong>দীর্ঘস্থায়ী, বহুমুখী অবস্থা</strong> যেখানে অশ্রু-ঝিল্লি অস্থির হয়ে পড়ে এবং চোখের পৃষ্ঠ সুরক্ষিত থাকে না। এটি কেবল "অশ্রুর অভাব" নয় — প্রদাহ এবং অশ্রু-ঝিল্লির অস্থিরতা কেন্দ্রীয় ভূমিকা পালন করে। ধারাবাহিক, দীর্ঘমেয়াদী ব্যবস্থাপনা মূল চাবিকাঠি।',
+    sec1B1: '<strong>অশ্রু-ঝিল্লিতে তিনটি স্তর থাকে</strong> (জল, তেল, মিউসিন) যা একসাথে চোখ আরামদায়ক এবং দৃষ্টি স্পষ্ট রাখে। যেকোনো স্তর বিঘ্নিত হলে শুষ্কতার লক্ষণ দেখা দেয়।',
+    sec1B2: 'DED প্রায়ই <strong>দীর্ঘস্থায়ী</strong> — রক্তচাপ বা ডায়াবেটিসের মতো, এটির এক-বারের "নিরাময়"-এর পরিবর্তে চলমান যত্নের প্রয়োজন।',
+    sec1B3: 'চিকিৎসার লক্ষ্য হল <strong>প্রদাহ এবং অশ্রু-ঝিল্লির অস্থিরতার চক্র ভেঙে ফেলা</strong>, কেবল চোখ "ভেজা" করা নয়।',
+    sec1Key: '💡 <strong>মূল বার্তা:</strong> সঠিক দৈনিক অভ্যাস এবং ধারাবাহিক চিকিৎসার সাথে শুষ্ক চোখ পরিচালনা করা যায়। উন্নতি ধীরে ধীরে হয় — লক্ষণ কমে গেলেও পরিকল্পনা চালিয়ে যান।',
+
+    sec2Title: "২. জীবনযাত্রা ও পরিবেশগত পরিবর্তন",
+    sec2Screen: '<strong>স্ক্রিন ব্যবহার:</strong> <strong>২০-২০-২০ নিয়ম</strong> অনুসরণ করুন (প্রতি ২০ মিনিটে, ২০ ফুট দূরে ২০ সেকেন্ড তাকান)। প্রতিটি বিরতিতে <strong>২০ বার সচেতনভাবে পলক ফেলুন</strong> — স্ক্রিন কাজের সময় পলকের হার উল্লেখযোগ্যভাবে কমে যায়। স্ক্রিন চোখের থেকে একটু নিচে রাখুন।',
+    sec2Env: '<strong>পরিবেশ:</strong> শীতাতপ নিয়ন্ত্রক, হিটার বা ফ্যানের থেকে সরাসরি বাতাস এড়িয়ে চলুন। শুষ্ক ঘরে হিউমিডিফায়ার ব্যবহার করুন।',
+    sec2Smoke: '<strong>ধূমপান / ধোঁয়া:</strong> সব ধোঁয়ার সংস্পর্শ এড়িয়ে চলুন। ধূমপান অশ্রু-ঝিল্লি অস্থির করে এবং লক্ষণ খারাপ করে — ধূমপান ত্যাগ দৃঢ়ভাবে পরামর্শ দেওয়া হয়।',
+    sec2Lens: '<strong>কনট্যাক্ট লেন্স:</strong> লেন্স পরিচ্ছন্নতা কঠোরভাবে অনুসরণ করুন। লক্ষণ বাড়লে পরিধানের সময় কমিয়ে দিন। রিওয়েটিং ড্রপ ব্যবহার করুন এবং আপনার অপ্টোমেট্রিস্টের সাথে লেন্স ফিট / উপাদান পর্যালোচনা করুন।',
+    sec2Makeup: '<strong>প্রসাধনী:</strong> প্রতিদিন চোখের মেকআপ ভালোভাবে সরান। চোখের পাপড়ির এক্সটেনশন / চোখের পাপড়ির পদ্ধতি এড়িয়ে চলুন যা মেইবোমিয়ান গ্রন্থি বাধা দিতে পারে।',
+    sec2Med: '<strong>ওষুধ:</strong> কিছু ওষুধ (অ্যান্টিহিস্টামিন, অ্যান্টিডিপ্রেসেন্ট, ডাইইউরেটিক) শুষ্কতা খারাপ করতে পারে। <em>নির্ধারিত ওষুধ বন্ধ করবেন না</em> — আপনার প্রেসক্রাইবিং ডাক্তারের সাথে বিকল্প আলোচনা করুন।',
+    sec2Systemic: '<strong>পদ্ধতিগত স্বাস্থ্য:</strong> অন্তর্নিহিত অবস্থা (যেমন, অটোইমিউন রোগ, হরমোন পরিবর্তন) আপনার চিকিৎসকের সাথে অংশীদারিত্বে পরিচালনা করুন।',
+    sec2Diet: '<strong>খাদ্য ও হাইড্রেশন:</strong> ওমেগা-৩ ফ্যাটি অ্যাসিড (তেলযুক্ত মাছ, ফ্ল্যাক্সসিড), ভিটামিন A, C, E সমৃদ্ধ প্রদাহবিরোধী খাদ্য খান এবং ভালোভাবে হাইড্রেটেড থাকুন। অতিরিক্ত ক্যাফিন ও অ্যালকোহল সীমিত করুন।',
+    sec2Sleep: '<strong>ঘুম:</strong> পর্যাপ্ত, নিয়মিত ঘুমের লক্ষ্য রাখুন — ক্লান্তি শুষ্ক চোখের লক্ষণ খারাপ করে।',
+    sec2Light: '<strong>আলো সংবেদনশীলতা:</strong> বাইরে সানগ্লাস এবং চওড়া কিনারার টুপি পরুন। যদি আলো সংবেদনশীলতা নতুন, তীব্র, বা খারাপ হয়, চোখ পরীক্ষা করান।',
+    sec2Redness: '<strong>লালচে:</strong> "লালচে কমানোর" ড্রপ (ভ্যাসোকনস্ট্রিক্টর) এড়িয়ে চলুন — এগুলি পুনরায় লালচে করতে পারে। পরিবর্তে লুব্রিকেটিং ড্রপ ব্যবহার করুন।',
+    sec2Tired: '<strong>ক্লান্ত / ভারী চোখ:</strong> নিয়মিত দৃষ্টি বিরতি নিন, পর্যাপ্ত ঘুম নিশ্চিত করুন, এবং বিরতি ছাড়া দীর্ঘ সময়ের নিকট কাজ এড়িয়ে চলুন।',
+
+    sec3Title: "৩. দৈনিক ঘরোয়া চিকিৎসা",
+    sec3Warm: '<strong>উষ্ণ কম্প্রেস:</strong> পরিষ্কার, উষ্ণ (গরম নয়) কম্প্রেস বন্ধ চোখের পাপড়িতে <strong>৫–১০ মিনিট দিনে একবার বা দুবার</strong> প্রয়োগ করুন। এটি পাপড়ি প্রশান্ত করে এবং মেইবোমিয়ান গ্রন্থি জড়িত থাকলে তেলের নিঃসরণ নরম করতে সাহায্য করে।',
+    sec3Hygiene: '<strong>পাপড়ি পরিচ্ছন্নতা:</strong> প্রতিদিন বাণিজ্যিক পাপড়ি ওয়াইপ বা পাতলা বেবি শ্যাম্পু দিয়ে পাপড়ির প্রান্ত মৃদুভাবে পরিষ্কার করুন। মেইবোমিয়ান গ্রন্থি বিকৃতি (MGD) সন্দেহ হলে এটি বিশেষভাবে গুরুত্বপূর্ণ।',
+    sec3Massage: '<strong>পাপড়ি মালিশ:</strong> উষ্ণ কম্প্রেসের পরে, ঘন হওয়া তেল বের করতে পাপড়িতে মৃদুভাবে মালিশ করুন (চোখের পাপড়ির দিকে)।',
+    sec3TearsBase: '<strong>কৃত্রিম অশ্রু:</strong> প্রিজারভেটিভ-মুক্ত লুব্রিকেটিং ড্রপ নিয়মিতভাবে ব্যবহার করুন — কেবল লক্ষণ খারাপ হলে নয়। ড্রপে জ্বালা করলে অন্য ফর্মুলেশন চেষ্টা করুন।',
+    sec3TearsLipid: '<strong>লিপিড-যুক্ত ড্রপ:</strong> MGD / বাষ্পীভবনশীল শুষ্ক চোখের জন্য, লিপিড-ভিত্তিক ড্রপ বেশি সহায়ক হতে পারে কারণ এটি অশ্রু-ঝিল্লির তেল স্তর সমর্থন করে।',
+    sec3Aqueous: '<strong>ঘন লুব্রিকেশন:</strong> জলীয়-ঘাটতিজনিত শুষ্ক চোখের জন্য, কেবল লক্ষণ তীব্র হলে নয়, প্রিজারভেটিভ-মুক্ত কৃত্রিম অশ্রু নিয়মিতভাবে (যেমন, দিনে ৪–৬ বার) ব্যবহার করুন।',
+    sec3Gritty: '<strong>বালি / কণা থাকা অনুভূতি:</strong> রাতে ঘুমানোর আগে লুব্রিকেন্ট জেল বা মলম দীর্ঘস্থায়ী আরাম দেয়, বিশেষত সকালে ওঠার সময়।',
+    sec3Burning: '<strong>জ্বালা / খোঁচা লাগা:</strong> প্রিজারভেটিভ-মুক্ত ড্রপ পছন্দ করুন, এবং প্রশান্তির জন্য ঠান্ডা কম্প্রেস চেষ্টা করুন।',
+    sec3Blurred: '<strong>দৃষ্টির ওঠানামা:</strong> পলক ফেললে পরিষ্কার হওয়া ঝাপসা দৃষ্টি শুষ্ক চোখের চিরাচরিত লক্ষণ। দৃষ্টিগতভাবে দাবিদার কাজের আগে ড্রপ ব্যবহার করুন।',
+    sec3Watery: '<strong>জল আসা চোখ:</strong> প্রতিবিম্ব অশ্রু পৃষ্ঠের জ্বালার লক্ষণ, "অতিরিক্ত অশ্রু" নয়। ধারাবাহিক লুব্রিকেশন প্রায়ই বিপরীতভাবে জল আসা <em>কমায়</em>।',
+    sec3SevereNote: '<strong>তীব্র লক্ষণ:</strong> প্রিজারভেটিভ-মুক্ত ড্রপ আরও ঘন ঘন (যেমন, প্রয়োজন অনুসারে প্রতি ১–২ ঘণ্টায়) এবং রাতে ঘুমানোর আগে লুব্রিকেন্ট জেল বা মলম ব্যবহার করুন — সারা রাত দীর্ঘস্থায়ী আরামের জন্য।',
+
+    sec4Title: "৪. ফলো-আপ ও কখন পুনরায় পরীক্ষা করবেন",
+    sec4Mild: '<strong>নিয়মিত পর্যালোচনা:</strong> লক্ষণ নিয়ন্ত্রণ এবং চিকিৎসার আনুগত্য মূল্যায়ন করতে <strong>৩–৬ মাসে</strong> ফলো-আপ নির্ধারণ করুন।',
+    sec4Moderate: '<strong>নিয়মিত পর্যালোচনা:</strong> লক্ষণ নিয়ন্ত্রণ মূল্যায়ন এবং চিকিৎসা সমন্বয় করতে <strong>৪–৮ সপ্তাহে</strong> ফলো-আপ নির্ধারণ করুন।',
+    sec4Severe: '<strong>নিকট পর্যালোচনা:</strong> <strong>২–৪ সপ্তাহে</strong> ফলো-আপ নির্ধারণ করুন। তীব্র DED-এর সক্রিয় পর্যবেক্ষণ প্রয়োজন এবং আপনার চোখ-যত্ন পেশাদার পরবর্তী পদক্ষেপের প্রয়োজন হতে পারে।',
+    sec4Earlier: '<strong>আগে পর্যালোচনা যদি:</strong> লক্ষণ উল্লেখযোগ্যভাবে খারাপ হয়, পলক ফেললে দৃষ্টি পরিষ্কার না হয়, নতুন লালচে বা ব্যথা দেখা দেয়, বা ৪–৬ সপ্তাহের ধারাবাহিক ঘরোয়া চিকিৎসার পরেও উন্নতি না হয়।',
+    sec4Adherence: '<strong>আনুগত্য টিপ:</strong> প্রতিদিনের রুটিনের সাথে ড্রপ ব্যবহার সংযুক্ত করুন (যেমন, দাঁত ব্রাশ করা, খাবার)। ফোনের রিমাইণ্ডার সেট করুন। লিখিত কর্ম পরিকল্পনা দীর্ঘমেয়াদী আনুগত্য উন্নত করে।',
+    sec4RedFlags: '⚠️ <strong>লাল পতাকা:</strong> হঠাৎ দৃষ্টি হারানো, তীব্র চোখের ব্যথা, উল্লেখযোগ্য লালচে, বা আলোতে সংবেদনশীলতা জরুরি মূল্যায়নের প্রয়োজন — এগুলি সাধারণ শুষ্ক চোখের চেয়ে বেশি কিছু নির্দেশ করতে পারে।',
+
+    topAlertLight: '⚠️ <strong>আলো সংবেদনশীলতা জানানো হয়েছে:</strong> যদি এটি নতুন, তীব্র, বা ব্যথা বা দৃষ্টি পরিবর্তনের সাথে থাকে, অবিলম্বে চোখ পরীক্ষা করান — এটি সাধারণ শুষ্ক চোখের চেয়ে বেশি কিছু নির্দেশ করতে পারে।',
+    topAlertSevere: '⚠️ <strong>তীব্র লক্ষণ জানানো হয়েছে:</strong> নিকট ফলো-আপ সুপারিশ করা হয়। অনুগ্রহ করে আপনার চোখ-যত্ন পেশাদারের সাথে পরবর্তী পদক্ষেপ আলোচনা করুন।'
+  }
+};
+
+/* ================================================================== */
+/*  i18n ENGINE                                                       */
+/* ================================================================== */
+let currentLang = 'en';
+const LOCALE_MAP = { en: 'en-IN', as: 'as-IN', bn: 'bn-IN' };
+
+function t(key) {
+  return (translations[currentLang] && translations[currentLang][key])
+      || translations.en[key]
+      || key;
+}
+
+function applyStaticTranslations() {
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    el.textContent = t(el.dataset.i18n);
+  });
+  document.documentElement.lang = currentLang;
+}
+
+/* ================================================================== */
+/*  HELPERS                                                           */
+/* ================================================================== */
+function getChecked(id) {
+  return Array.from(document.querySelectorAll(`#${id} input:checked`)).map(cb => cb.value);
+}
+
+function labelText(id) {
+  const el = document.getElementById(id);
+  return el.options[el.selectedIndex].text;
+}
+
+function formatDate(iso) {
+  if (!iso) return '';
+  try {
+    const d = new Date(iso + 'T00:00:00');
+    return d.toLocaleDateString(LOCALE_MAP[currentLang] || 'en-IN', {
+      day: '2-digit', month: 'short', year: 'numeric'
+    });
+  } catch (e) {
+    return iso;
+  }
+}
+
+/* ================================================================== */
+/*  PLAN BUILDER — now actually branches on dedType & severity        */
+/* ================================================================== */
+function buildPlanHTML() {
+  const eyeLabel     = labelText('eye');
+  const dedTypeLabel = labelText('dedType');
+  const sevLabel     = labelText('severity');
+  const screenLabel  = labelText('screenHours');
+
+  const dedTypeVal  = document.getElementById('dedType').value;    // mixed | aqueous | evaporative
+  const severityVal = document.getElementById('severity').value;   // mild | moderate | severe
+  const screenVal   = document.getElementById('screenHours').value; // low | mid | high
+
+  const symptoms = getChecked('symptoms');
+  const risks    = getChecked('riskFactors');
+
+  const patientName = document.getElementById('patientName').value.trim();
+  const patientId   = document.getElementById('patientId').value.trim();
+  const visitDate   = document.getElementById('visitDate').value;
+
+  /* ---------- meta line ---------- */
+  const metaParts = [];
+  if (patientName) metaParts.push(`${t('metaName')}: ${patientName}`);
+  if (patientId)   metaParts.push(`${t('metaId')}: ${patientId}`);
+  if (visitDate)   metaParts.push(`${t('metaDate')}: ${formatDate(visitDate)}`);
+
+  const profileLine =
+    `${eyeLabel} · ${dedTypeLabel} · ${sevLabel} · ${t('screenUseMeta')}: ${screenLabel}`;
+
+  const meta = metaParts.length
+    ? metaParts.join(' · ') + '<br>' + profileLine
+    : profileLine;
+
+  /* ---------- top alerts ---------- */
+  const alerts = [];
+  if (symptoms.includes('light')) alerts.push(t('topAlertLight'));
+  if (severityVal === 'severe')   alerts.push(t('topAlertSevere'));
+  const topAlert = alerts.length
+    ? `<div class="alert-strong">${alerts.join('<br>')}</div>`
+    : '';
+
+  /* ---------- type flags ---------- */
+  const isEvap = (dedTypeVal === 'evaporative' || dedTypeVal === 'mixed');
+  const isAq   = (dedTypeVal === 'aqueous'      || dedTypeVal === 'mixed');
+
+  let html = topAlert;
+
+  /* ================================================================
+     1. Education
+     ================================================================ */
+  html += `
+    <div class="plan-section">
+      <h3>${t('sec1Title')}</h3>
+      <p style="font-size:0.87rem;margin-bottom:0.5rem;">${t('sec1Para')}</p>
+      <ul>
+        <li>${t('sec1B1')}</li>
+        <li>${t('sec1B2')}</li>
+        <li>${t('sec1B3')}</li>
+      </ul>
+      <div class="alert-box">${t('sec1Key')}</div>
+    </div>
+  `;
+
+  /* ================================================================
+     2. Lifestyle & Environment — symptom-aware
+     ================================================================ */
+  html += `<div class="plan-section"><h3>${t('sec2Title')}</h3><ul>`;
+
+  if (risks.includes('screen') || screenVal === 'mid' || screenVal === 'high') {
+    html += `<li>${t('sec2Screen')}</li>`;
+  }
+  if (risks.includes('aircon'))    html += `<li>${t('sec2Env')}</li>`;
+  if (risks.includes('smoke'))     html += `<li>${t('sec2Smoke')}</li>`;
+  // Contact-lens advice fires on risk factor OR symptom
+  if (risks.includes('contactLens') || symptoms.includes('contact')) {
+    html += `<li>${t('sec2Lens')}</li>`;
+  }
+  if (risks.includes('makeup'))    html += `<li>${t('sec2Makeup')}</li>`;
+  if (risks.includes('medication')) html += `<li>${t('sec2Med')}</li>`;
+  if (risks.includes('age') || risks.includes('autoimmune')) {
+    html += `<li>${t('sec2Systemic')}</li>`;
+  }
+
+  html += `<li>${t('sec2Diet')}</li>`;
+  html += `<li>${t('sec2Sleep')}</li>`;
+
+  // Symptom-driven lifestyle bullets
+  if (symptoms.includes('light'))   html += `<li>${t('sec2Light')}</li>`;
+  if (symptoms.includes('redness')) html += `<li>${t('sec2Redness')}</li>`;
+  if (symptoms.includes('tired'))   html += `<li>${t('sec2Tired')}</li>`;
+
+  html += `</ul></div>`;
+
+  /* ================================================================
+     3. Daily Home Therapy — dedType-tailored
+     ================================================================ */
+  html += `<div class="plan-section"><h3>${t('sec3Title')}</h3><ul>`;
+
+  // Warm compress is generally useful — keep for all types
+  html += `<li>${t('sec3Warm')}</li>`;
+
+  // MGD-specific hygiene + massage only for evaporative / mixed
+  if (isEvap) {
+    html += `<li>${t('sec3Hygiene')}</li>`;
+    html += `<li>${t('sec3Massage')}</li>`;
+  }
+
+  html += `<li>${t('sec3TearsBase')}</li>`;
+
+  // Evaporative / mixed → lipid drop emphasis
+  if (isEvap) html += `<li>${t('sec3TearsLipid')}</li>`;
+
+  // Aqueous / mixed → frequent lubrication emphasis
+  if (isAq) html += `<li>${t('sec3Aqueous')}</li>`;
+
+  // Symptom-specific therapy tips
+  if (symptoms.includes('gritty'))  html += `<li>${t('sec3Gritty')}</li>`;
+  if (symptoms.includes('burning')) html += `<li>${t('sec3Burning')}</li>`;
+  if (symptoms.includes('blurred')) html += `<li>${t('sec3Blurred')}</li>`;
+  if (symptoms.includes('watery'))  html += `<li>${t('sec3Watery')}</li>`;
+
+  // Severe → frequent drops + night gel/ointment
+  if (severityVal === 'severe') html += `<li>${t('sec3SevereNote')}</li>`;
+
+  html += `</ul></div>`;
+
+  /* ================================================================
+     4. Follow-Up — severity-tailored
+     ================================================================ */
+  let followupBullet;
+  if (severityVal === 'mild')        followupBullet = t('sec4Mild');
+  else if (severityVal === 'moderate') followupBullet = t('sec4Moderate');
+  else                               followupBullet = t('sec4Severe');
+
+  html += `
+    <div class="plan-section">
+      <h3>${t('sec4Title')}</h3>
+      <ul>
+        <li>${followupBullet}</li>
+        <li>${t('sec4Earlier')}</li>
+        <li>${t('sec4Adherence')}</li>
+      </ul>
+      <div class="alert-box">${t('sec4RedFlags')}</div>
+    </div>
+  `;
+
+  return { meta, html };
+}
+
+/* ================================================================== */
+/*  GENERATE / RESET                                                  */
+/* ================================================================== */
+function generatePlan(scroll = true) {
+  const { meta, html } = buildPlanHTML();
+  document.getElementById('planMeta').innerHTML = meta;
+  document.getElementById('planBody').innerHTML = html;
+  document.getElementById('output').style.display = 'block';
+  if (scroll) {
+    document.getElementById('output').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+function resetForm() {
+  document.querySelectorAll('#symptoms input, #riskFactors input').forEach(cb => cb.checked = false);
+  document.getElementById('eye').selectedIndex = 0;
+  document.getElementById('dedType').selectedIndex = 0;
+  document.getElementById('severity').selectedIndex = 1;
+  document.getElementById('screenHours').selectedIndex = 1;
+  document.getElementById('patientName').value = '';
+  document.getElementById('patientId').value = '';
+  document.getElementById('visitDate').value = new Date().toISOString().slice(0, 10);
+  document.getElementById('output').style.display = 'none';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ================================================================== */
+/*  LANGUAGE SELECTOR                                                 */
+/* ================================================================== */
+document.getElementById('langSelect').addEventListener('change', (e) => {
+  currentLang = e.target.value;
+  applyStaticTranslations();
+
+  // Re-render an already-visible plan in the new language without scrolling
+  if (document.getElementById('output').style.display === 'block') {
+    generatePlan(false);
+  }
+});
+
+/* ================================================================== */
+/*  INIT                                                              */
+/* ================================================================== */
+// Default visit date to today
+document.getElementById('visitDate').value = new Date().toISOString().slice(0, 10);
+
+// Wire WhatsApp CTA
+document.getElementById('waCta').href =
+  `https://wa.me/${WA_NUMBER}?text=${WA_MESSAGE}`;
+
+applyStaticTranslations();
+</script>
+</body>
+</html>
