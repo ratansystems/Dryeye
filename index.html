@@ -292,7 +292,50 @@
     /* ---------- Print-only ---------- */
     .print-only { display: none; }
 
-    /* ---------- Help Modal ---------- */
+    /* ---------- In-app browser banner ---------- */
+    .inapp-banner {
+      background: #fff4e5;
+      border: 1px solid #f5c26b;
+      border-left: 4px solid #e0a63c;
+      border-radius: 6px;
+      padding: 0.65rem 0.9rem;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      color: #6b4a12;
+      margin-bottom: 1rem;
+    }
+    .inapp-banner strong { display: block; margin-bottom: 0.15rem; color: #5a3d0d; }
+
+    /* ---------- iOS print hint ---------- */
+    .ios-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 0.6rem;
+      line-height: 1.4;
+    }
+
+    /* ---------- Toast ---------- */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 1.5rem;
+      transform: translate(-50%, 1rem);
+      background: var(--wa-dark);
+      color: #fff;
+      padding: 0.6rem 1.1rem;
+      border-radius: 999px;
+      font-size: 0.83rem;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.2s, transform 0.2s, visibility 0.2s;
+      z-index: 1100;
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+
+    /* ---------- Modals (help + print help) ---------- */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -415,17 +458,53 @@
 
     /* ---------- Print ---------- */
     @media print {
-      body { background: #fff; padding: 0; }
-      .site-header, .btn-row, .no-print, .modal-overlay { display: none !important; }
-      .card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
+      @page { margin: 14mm 12mm; }
+      html, body { background: #fff !important; color: #111; }
+      body { padding: 0; }
+      .site-header, .btn-row, .no-print, .modal-overlay, .toast { display: none !important; }
+      .container { max-width: none; }
+
+      .card {
+        box-shadow: none;
+        border: none;
+        padding: 0;
+        margin: 0;
+        break-inside: auto;
+        page-break-inside: auto;
+      }
       #output { display: block !important; }
+      #output .card { padding: 0; }
+
+      .plan-header {
+        background: #eef5f8 !important;
+        border: 1px solid #cfe0e8;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .alert-box {
+        background: #fff6e8 !important;
+        border-left: 3px solid #d9a441;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .alert-strong {
+        background: #fdecea !important;
+        border-left: 3px solid #c0392b;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .plan-section { break-inside: auto; page-break-inside: auto; }
+      .plan-section h3 { break-after: avoid; page-break-after: avoid; }
+      li { break-inside: avoid; page-break-inside: avoid; }
+
       .print-only {
         display: block;
         margin-top: 1rem;
         padding-top: 0.6rem;
         border-top: 1px solid #ccc;
         font-size: 0.72rem;
-        color: #555;
+        color: #444;
         font-style: italic;
         line-height: 1.4;
       }
@@ -443,7 +522,6 @@
 <body>
 <div class="container">
 
-  <!-- ============ HEADER ============ -->
   <header class="site-header">
     <h1 data-i18n="headerTitle">Dry Eye Counselling Tool</h1>
     <div class="header-right">
@@ -457,9 +535,13 @@
     </div>
   </header>
 
-  <!-- ============ INPUT FORM ============ -->
   <div class="card no-print">
     <h2 data-i18n="sectionPatientProfile">Patient Profile &amp; Symptoms</h2>
+
+    <div id="inappBanner" class="inapp-banner no-print" hidden>
+      <strong data-i18n="inappTitle">Viewing this inside an app?</strong>
+      <span data-i18n="inappText">Printing may not work here. Tap ⋯ or ⋮ at the top of the screen, choose “Open in browser”, then tap Print / Save as PDF.</span>
+    </div>
 
     <h3 data-i18n="patientDetailsHeading">Patient Details (for printed handout)</h3>
     <div class="form-grid" style="margin-bottom:0.9rem;">
@@ -554,7 +636,6 @@
     </a>
   </div>
 
-  <!-- ============ OUTPUT ============ -->
   <div id="output">
     <div class="card">
       <div class="plan-header">
@@ -566,19 +647,21 @@
       <footer class="print-only" data-i18n="printFooter">
         This counselling plan is for patient education only and does not replace clinical advice.
         Clinical diagnosis and treatment decisions remain the responsibility of the eye-care professional.
-        © Ratansystems.in
+        © Ratansystems · iol.ratansystems.in
       </footer>
     </div>
 
-    <div class="btn-row no-print" style="margin-bottom:1.5rem;">
-      <button class="btn btn-primary" onclick="window.print()" data-i18n="btnPrint">🖨️ Print / Save as PDF</button>
+    <div class="btn-row no-print" style="margin-bottom:0.6rem;">
+      <button class="btn btn-primary" onclick="doPrint()" data-i18n="btnPrint">🖨️ Print / Save as PDF</button>
+      <button class="btn btn-secondary" id="btnShare" onclick="doShareOrCopy()">Share plan</button>
       <button class="btn btn-secondary" onclick="window.scrollTo({top:0,behavior:'smooth'})" data-i18n="btnEdit">← Edit Inputs</button>
     </div>
+    <p class="ios-hint no-print" id="iosPrintHint" hidden data-i18n="iosPrintHint"></p>
   </div>
 
   <p class="muted-note no-print">
     <span data-i18n="footerNote">This tool is for counselling support only. Clinical diagnosis and treatment decisions remain the responsibility of the eye-care professional.</span>
-    <br>© Ratansystems · <a href="https://ratansystems.in/" style="color:var(--primary);">iol.ratansystems.in</a>
+    <br>© Ratansystems · <a href="https://iol.ratansystems.in/" style="color:var(--primary);">iol.ratansystems.in</a>
   </p>
 
 </div>
@@ -597,7 +680,7 @@
       <li data-i18n="helpStep3">Tick all symptoms the patient reports. These personalise the home-therapy advice.</li>
       <li data-i18n="helpStep4">Tick any risk factors or triggers. These add targeted lifestyle guidance.</li>
       <li data-i18n="helpStep5">Click "Generate Counselling Plan" to build the personalised handout.</li>
-      <li data-i18n="helpStep6">Review the plan, then click Print / Save as PDF to hand it to the patient.</li>
+      <li data-i18n="helpStep6">Review the plan, then click Print / Save as PDF — or Share the text via WhatsApp.</li>
     </ol>
     <div class="modal-tip" data-i18n="helpTip">💡 Tip: Switch language anytime using the dropdown at the top. Changing language re-renders the plan without losing your inputs.</div>
     <div class="modal-actions">
@@ -610,16 +693,45 @@
   </div>
 </div>
 
+<!-- ============ PRINT HELP MODAL ============ -->
+<div class="modal-overlay" id="printHelpModal" role="dialog" aria-modal="true" aria-labelledby="printHelpTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="printHelpTitle" data-i18n="printHelpTitle">Printing on this device</h2>
+      <button class="modal-close" id="printHelpClose" aria-label="Close" title="Close">×</button>
+    </div>
+    <p class="modal-intro" id="printHelpBody"></p>
+    <div class="modal-actions" style="justify-content:flex-end;">
+      <button class="btn btn-secondary" id="printTryAnyway" data-i18n="printHelpTryAnyway" hidden>Try print anyway</button>
+      <button class="btn btn-primary" id="printHelpCloseBtn" data-i18n="printHelpClose">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <script>
 /* ================================================================== */
 /*  CONFIG                                                            */
 /* ================================================================== */
-const WA_NUMBER = '918638370107';
+const WA_NUMBER = '91XXXXXXXXXX';
 const WA_MESSAGE = encodeURIComponent(
-  'Hi Ratan, I would like to request a custom clinical portal for my practice.'
+  'Hi Ratansystems, I would like to request a custom clinical portal for my practice.'
 );
 
 const HELP_STORAGE_KEY = 'dryeye_help_seen_v1';
+
+/* ================================================================== */
+/*  DEVICE DETECTION                                                  */
+/* ================================================================== */
+function isInAppBrowser() {
+  const ua = navigator.userAgent || '';
+  return /FBAN|FBAV|FB_IAB|Instagram|Line\/|WhatsApp|Twitter|Snapchat|Pinterest|MicroMessenger/i.test(ua);
+}
+function isIOS() {
+  return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+         (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
 
 /* ================================================================== */
 /*  TRANSLATIONS                                                      */
@@ -677,7 +789,6 @@ const translations = {
     waTitle: "Want this as your own branded portal?",
     waText: "Request a custom portal on WhatsApp",
 
-    /* help modal */
     helpTitle: "How to Use This Tool",
     helpIntro: "This tool builds a personalised dry eye counselling handout for your patient. Here's how to use it:",
     helpStep1: "Optionally enter the patient's name, ID, and date — these appear on the printed handout.",
@@ -685,12 +796,25 @@ const translations = {
     helpStep3: "Tick all symptoms the patient reports. These personalise the home-therapy advice.",
     helpStep4: "Tick any risk factors or triggers. These add targeted lifestyle guidance.",
     helpStep5: "Click “Generate Counselling Plan” to build the personalised handout.",
-    helpStep6: "Review the plan, then click Print / Save as PDF to hand it to the patient.",
+    helpStep6: "Review the plan, then click Print / Save as PDF — or Share the text via WhatsApp.",
     helpTip: "💡 Tip: Switch language anytime using the dropdown at the top. Changing language re-renders the plan without losing your inputs.",
     helpDontShow: "Don't show this again",
     helpGotIt: "Got it",
 
-    /* meta */
+    inappTitle: "Viewing this inside an app?",
+    inappText: "Printing may not work here. Tap ⋯ or ⋮ at the top of the screen, choose “Open in browser”, then tap Print / Save as PDF.",
+    printHelpTitle: "Printing on this device",
+    printHelpInApp: "This page is open inside another app (Facebook, Instagram, WhatsApp, etc.), where printing is usually blocked. Tap ⋯ or ⋮ at the top, choose “Open in browser”, then return here and tap Print.",
+    printHelpIOS: "On iPhone or iPad: tap Print, then pinch outward on the small preview page, then tap Share → Save to Files.",
+    printHelpGeneric: "Tap Print / Save as PDF. In the print dialog, choose “Save as PDF” as the destination.",
+    printHelpTryAnyway: "Try print anyway",
+    printHelpClose: "Close",
+    btnShare: "Share plan",
+    btnCopy: "Copy plan text",
+    copiedToast: "Plan copied to clipboard",
+    copyFailedToast: "Couldn't copy — please select the text manually",
+    iosPrintHint: "iPhone/iPad: in the print preview, pinch outward on the page thumbnail to save as PDF.",
+
     metaName: "Name",
     metaId: "ID",
     metaDate: "Date",
@@ -802,10 +926,24 @@ const translations = {
     helpStep3: "ৰোগীয়ে জনোৱা সকলো লক্ষণ টিক কৰক। এইবোৰে ঘৰুৱা চিকিৎসাৰ পৰামৰ্শ ব্যক্তিগতকৃত কৰে।",
     helpStep4: "যিকোনো বিপদাশংকাৰ কাৰক বা ট্ৰিগাৰ টিক কৰক। এইবোৰে লক্ষ্যযুক্ত জীৱনশৈলীৰ নির্দেশনা যোগ কৰে।",
     helpStep5: "ব্যক্তিগতকৃত হেণ্ডআউট তৈয়াৰ কৰিবলৈ “পৰামৰ্শ পৰিকল্পনা সৃষ্টি কৰক” ক্লিক কৰক।",
-    helpStep6: "পৰিকল্পনা পৰ্যালোচনা কৰক, তাৰ পিছত ৰোগীক দিবলৈ প্ৰিন্ট / PDF হিচাপে সংৰক্ষণ কৰক ক্লিক কৰক।",
+    helpStep6: "পৰিকল্পনা পৰ্যালোচনা কৰক, তাৰ পিছত প্ৰিন্ট / PDF হিচাপে সংৰক্ষণ কৰক ক্লিক কৰক — বা WhatsApp ৰ জৰিয়তে পাঠ শেয়াৰ কৰক।",
     helpTip: "💡 টিপ: ওপৰৰ ড্ৰপডাউন ব্যৱহাৰ কৰি যিকোনো সময়ত ভাষা সলনি কৰক। ভাষা সলনি কৰিলে আপোনাৰ ইনপুট হেৰুৱাকৈ পৰিকল্পনা পুনৰ ৰেণ্ডাৰ হয়।",
     helpDontShow: "এইটো পুনৰ নেদেখুৱাব",
     helpGotIt: "বুজি পালোঁ",
+
+    inappTitle: "এই পৃষ্ঠাটো এপ্পৰ ভিতৰত চাইছে?",
+    inappText: "ইয়াত প্ৰিন্ট নহ'ব পাৰে। ওপৰত ⋯ বা ⋮ টিপি “ব্ৰাউজাৰত খোলক” বাছনি কৰক, তাৰ পিছত প্ৰিন্ট / PDF হিচাপে সংৰক্ষণ কৰক টিপক।",
+    printHelpTitle: "এই ডিভাইচত প্ৰিন্ট কৰা",
+    printHelpInApp: "এই পৃষ্ঠাটো অন্য এপ্পৰ ভিতৰত খোলা আছে (Facebook, Instagram, WhatsApp ইত্যাদি), য'ত প্ৰিন্ট সাধাৰণতে বন্ধ থাকে। ওপৰত ⋯ বা ⋮ টিপি “ব্ৰাউজাৰত খোলক” বাছনি কৰক, তাৰ পিছত ইয়ালৈ ঘূৰি আহি প্ৰিন্ট টিপক।",
+    printHelpIOS: "iPhone বা iPad ত: প্ৰিন্ট টিপক, তাৰ পিছত সৰু পূৰ্বদৰ্শন পৃষ্ঠাখনত বাহিৰলৈ পিন্স কৰক, তাৰ পিছত Share → Save to Files টিপক।",
+    printHelpGeneric: "প্ৰিন্ট / PDF হিচাপে সংৰক্ষণ কৰক টিপক। প্ৰিন্ট ডায়েলগত গন্তব্য হিচাপে “Save as PDF” বাছনি কৰক।",
+    printHelpTryAnyway: "তথাপিও প্ৰিন্ট চেষ্টা কৰক",
+    printHelpClose: "বন্ধ কৰক",
+    btnShare: "পৰিকল্পনা শেয়াৰ কৰক",
+    btnCopy: "পৰিকল্পনা পাঠ কপি কৰক",
+    copiedToast: "পৰিকল্পনা ক্লিপবৰ্ডত কপি হ'ল",
+    copyFailedToast: "কপি কৰিব পৰা নগ'ল — অনুগ্ৰহ কৰি হাতেৰে বাছনি কৰক",
+    iosPrintHint: "iPhone/iPad: প্ৰিন্ট পূৰ্বদৰ্শনত, PDF হিচাপে সংৰক্ষণ কৰিবলৈ পৃষ্ঠাৰ থাম্বনেইলত বাহিৰলৈ পিন্স কৰক।",
 
     metaName: "নাম",
     metaId: "ID",
@@ -918,10 +1056,24 @@ const translations = {
     helpStep3: "রোগীর রিপোর্ট করা সব লক্ষণ টিক করুন। এগুলি ঘরোয়া চিকিৎসার পরামর্শ ব্যক্তিগতকৃত করে।",
     helpStep4: "যেকোনো ঝুঁকির কারণ বা ট্রিগার টিক করুন। এগুলি লক্ষ্যযুক্ত জীবনযাত্রার নির্দেশনা যোগ করে।",
     helpStep5: "ব্যক্তিগতকৃত হ্যান্ডআউট তৈরি করতে “পরামর্শ পরিকল্পনা তৈরি করুন” ক্লিক করুন।",
-    helpStep6: "পরিকল্পনা পর্যালোচনা করুন, তারপর রোগীকে দিতে প্রিন্ট / PDF হিসেবে সংরক্ষণ করুন ক্লিক করুন।",
+    helpStep6: "পরিকল্পনা পর্যালোচনা করুন, তারপর প্রিন্ট / PDF হিসেবে সংরক্ষণ করুন ক্লিক করুন — বা WhatsApp-এ পাঠ শেয়ার করুন।",
     helpTip: "💡 টিপ: উপরের ড্রপডাউন ব্যবহার করে যেকোনো সময় ভাষা পরিবর্তন করুন। ভাষা পরিবর্তন করলে আপনার ইনপুট না হারিয়ে পরিকল্পনা পুনরায় রেন্ডার হয়।",
     helpDontShow: "এটি আবার দেখাবেন না",
     helpGotIt: "বুঝেছি",
+
+    inappTitle: "এই পৃষ্ঠাটি কোনো অ্যাপের ভিতরে দেখছেন?",
+    inappText: "এখানে প্রিন্ট নাও হতে পারে। উপরে ⋯ বা ⋮ চেপে “ব্রাউজারে খুলুন” বেছে নিন, তারপর প্রিন্ট / PDF হিসেবে সংরক্ষণ করুন চাপুন।",
+    printHelpTitle: "এই ডিভাইসে প্রিন্ট করা",
+    printHelpInApp: "এই পৃষ্ঠাটি অন্য একটি অ্যাপের ভিতরে খোলা আছে (Facebook, Instagram, WhatsApp ইত্যাদি), যেখানে প্রিন্ট সাধারণত বন্ধ থাকে। উপরে ⋯ বা ⋮ চেপে “ব্রাউজারে খুলুন” বেছে নিন, তারপর এখানে ফিরে এসে প্রিন্ট চাপুন।",
+    printHelpIOS: "iPhone বা iPad-এ: প্রিন্ট চাপুন, তারপর ছোট প্রিভিউ পাতায় বাইরের দিকে পিঞ্চ করুন, তারপর Share → Save to Files চাপুন।",
+    printHelpGeneric: "প্রিন্ট / PDF হিসেবে সংরক্ষণ করুন চাপুন। প্রিন্ট ডায়ালগে গন্তব্য হিসেবে “Save as PDF” বেছে নিন।",
+    printHelpTryAnyway: "তবুও প্রিন্ট করার চেষ্টা করুন",
+    printHelpClose: "বন্ধ করুন",
+    btnShare: "পরিকল্পনা শেয়ার করুন",
+    btnCopy: "পরিকল্পনার লেখা কপি করুন",
+    copiedToast: "পরিকল্পনা ক্লিপবোর্ডে কপি হয়েছে",
+    copyFailedToast: "কপি করা যায়নি — অনুগ্রহ করে হাতে সিলেক্ট করুন",
+    iosPrintHint: "iPhone/iPad: প্রিন্ট প্রিভিউতে, PDF হিসেবে সংরক্ষণ করতে পাতার থাম্বনেইলে বাইরের দিকে পিঞ্চ করুন।",
 
     metaName: "নাম",
     metaId: "ID",
@@ -999,6 +1151,13 @@ function applyStaticTranslations() {
     el.setAttribute('title', t(el.dataset.i18nTitle));
   });
   document.documentElement.lang = currentLang;
+  refreshShareButton();
+}
+
+function refreshShareButton() {
+  const btn = document.getElementById('btnShare');
+  if (!btn) return;
+  btn.textContent = navigator.share ? t('btnShare') : t('btnCopy');
 }
 
 /* ================================================================== */
@@ -1179,13 +1338,12 @@ document.getElementById('langSelect').addEventListener('change', (e) => {
 /* ================================================================== */
 /*  HELP MODAL                                                        */
 /* ================================================================== */
-const helpModal  = document.getElementById('helpModal');
+const helpModal    = document.getElementById('helpModal');
 const helpDontShow = document.getElementById('helpDontShow');
 
 function openHelp() {
   helpModal.classList.add('active');
   document.body.style.overflow = 'hidden';
-  // Move focus to the primary button for accessibility
   setTimeout(() => document.getElementById('helpGotIt').focus(), 100);
 }
 
@@ -1203,8 +1361,163 @@ document.getElementById('helpGotIt').addEventListener('click', closeHelp);
 helpModal.addEventListener('click', (e) => {
   if (e.target === helpModal) closeHelp();
 });
+
+/* ================================================================== */
+/*  PRINT, SHARE & COPY                                               */
+/* ================================================================== */
+const printHelpModal = document.getElementById('printHelpModal');
+const printHelpBody  = document.getElementById('printHelpBody');
+const printTryAnyway = document.getElementById('printTryAnyway');
+
+function openPrintHelp() {
+  const key = isInAppBrowser() ? 'printHelpInApp'
+            : isIOS()          ? 'printHelpIOS'
+            :                    'printHelpGeneric';
+  printHelpBody.textContent = t(key);
+  printTryAnyway.hidden = !isInAppBrowser();
+  printHelpModal.classList.add('active');
+  document.body.style.overflow = 'hidden';
+  setTimeout(() => document.getElementById('printHelpCloseBtn').focus(), 100);
+}
+
+function closePrintHelp() {
+  printHelpModal.classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+document.getElementById('printHelpClose').addEventListener('click', closePrintHelp);
+document.getElementById('printHelpCloseBtn').addEventListener('click', closePrintHelp);
+printHelpModal.addEventListener('click', (e) => {
+  if (e.target === printHelpModal) closePrintHelp();
+});
+printTryAnyway.addEventListener('click', () => { closePrintHelp(); rawPrint(); });
+
+/* ---- The actual system print, with a sensible PDF filename ---- */
+function rawPrint() {
+  const original = document.title;
+  const nm = document.getElementById('patientName').value.trim();
+  const dt = document.getElementById('visitDate').value;
+  const safe = (s) => s
+    .replace(/[^A-Za-z0-9\u0980-\u09FF._-]+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '');
+
+  const parts = ['DryEye-Plan'];
+  if (nm) parts.push(safe(nm));
+  if (dt) parts.push(dt);
+  document.title = parts.join('_');
+
+  const restore = () => {
+    document.title = original;
+    window.removeEventListener('afterprint', restore);
+  };
+  window.addEventListener('afterprint', restore);
+  setTimeout(restore, 4000);
+
+  try {
+    window.print();
+  } catch (err) {
+    restore();
+    openPrintHelp();
+  }
+}
+
+/* ---- Entry point for the Print button ---- */
+function doPrint() {
+  if (isInAppBrowser()) { openPrintHelp(); return; }
+  rawPrint();
+}
+
+/* ---- Plain-text version of the plan for Share / Copy ---- */
+function getPlanText() {
+  const metaEl = document.getElementById('planMeta');
+  const bodyEl = document.getElementById('planBody');
+  if (!bodyEl || !bodyEl.innerText.trim()) return '';
+
+  const meta = (metaEl ? metaEl.innerText : '').replace(/\n+/g, ' · ').trim();
+  const lines = [t('planTitle')];
+  if (meta) lines.push(meta);
+  lines.push('');
+
+  bodyEl.querySelectorAll('.alert-strong').forEach(a => {
+    lines.push('! ' + a.innerText.trim(), '');
+  });
+
+  bodyEl.querySelectorAll('.plan-section').forEach(sec => {
+    const h = sec.querySelector('h3');
+    if (h) lines.push(h.innerText.trim());
+    sec.querySelectorAll('p, li, .alert-box').forEach(el => {
+      const txt = el.innerText.trim();
+      if (!txt) return;
+      if (el.tagName === 'LI') lines.push('• ' + txt);
+      else if (el.classList.contains('alert-box')) lines.push('› ' + txt);
+      else lines.push(txt);
+    });
+    lines.push('');
+  });
+
+  lines.push(t('printFooter'));
+  return lines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+/* ---- Share via Web Share API, fall back to clipboard ---- */
+async function doShareOrCopy() {
+  const text = getPlanText();
+  if (!text) { flashToast(t('copyFailedToast')); return; }
+
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: t('planTitle'), text });
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  await doCopy(text);
+}
+
+async function doCopy(text) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+    flashToast(t('copiedToast'));
+  } catch (err) {
+    flashToast(t('copyFailedToast'));
+  }
+}
+
+function flashToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+/* ---- Show/hide device-specific UI ---- */
+function setupDeviceUI() {
+  document.getElementById('inappBanner').hidden = !isInAppBrowser();
+  document.getElementById('iosPrintHint').hidden = !isIOS();
+}
+
+/* ================================================================== */
+/*  ESCAPE KEY — closes whichever modal is open                      */
+/* ================================================================== */
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && helpModal.classList.contains('active')) closeHelp();
+  if (e.key !== 'Escape') return;
+  if (printHelpModal.classList.contains('active')) closePrintHelp();
+  else if (helpModal.classList.contains('active')) closeHelp();
 });
 
 /* ================================================================== */
@@ -1216,14 +1529,13 @@ document.getElementById('waCta').href =
   `https://wa.me/${WA_NUMBER}?text=${WA_MESSAGE}`;
 
 applyStaticTranslations();
+setupDeviceUI();
 
-// Auto-open the help modal on first visit only
+// Auto-open help modal on first visit only
 (function autoShowHelp() {
   let seen = false;
   try { seen = localStorage.getItem(HELP_STORAGE_KEY) === '1'; } catch (e) {}
-  if (!seen) {
-    setTimeout(openHelp, 500);
-  }
+  if (!seen) setTimeout(openHelp, 500);
 })();
 </script>
 </body>
