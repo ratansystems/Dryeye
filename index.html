@@ -458,57 +458,99 @@
 
     /* ---------- Print ---------- */
     @media print {
-      @page { margin: 14mm 12mm; }
-      html, body { background: #fff !important; color: #111; }
-      body { padding: 0; }
-      .site-header, .btn-row, .no-print, .modal-overlay, .toast { display: none !important; }
-      .container { max-width: none; }
+  @page { size: A4; margin: 12mm; }
 
-      .card {
-        box-shadow: none;
-        border: none;
-        padding: 0;
-        margin: 0;
-        break-inside: auto;
-        page-break-inside: auto;
-      }
-      #output { display: block !important; }
-      #output .card { padding: 0; }
+  html, body {
+    background: #fff !important;
+    color: #000;
+    font-size: 11pt;
+  }
+  body { padding: 0; line-height: 1.35; }
+  .site-header, .btn-row, .no-print, .modal-overlay, .toast { display: none !important; }
+  .container { max-width: none; }
 
-      .plan-header {
-        background: #eef5f8 !important;
-        border: 1px solid #cfe0e8;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
-      .alert-box {
-        background: #fff6e8 !important;
-        border-left: 3px solid #d9a441;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
-      .alert-strong {
-        background: #fdecea !important;
-        border-left: 3px solid #c0392b;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
+  /* Card wrapper flattened */
+  .card {
+    box-shadow: none;
+    border: none;
+    padding: 0;
+    margin: 0;
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+  #output { display: block !important; }
+  #output .card { padding: 0; }
 
-      .plan-section { break-inside: auto; page-break-inside: auto; }
-      .plan-section h3 { break-after: avoid; page-break-after: avoid; }
-      li { break-inside: avoid; page-break-inside: avoid; }
+  /* Plan header — name / date / profile */
+  .plan-header {
+    background: #eef5f8 !important;
+    border: 1px solid #cfe0e8;
+    padding: 0.45rem 0.7rem;
+    margin-bottom: 0.5rem;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .plan-header strong { font-size: 12.5pt; display: block; }
+  .plan-header p { font-size: 10pt; margin-top: 0.15rem; }
 
-      .print-only {
-        display: block;
-        margin-top: 1rem;
-        padding-top: 0.6rem;
-        border-top: 1px solid #ccc;
-        font-size: 0.72rem;
-        color: #444;
-        font-style: italic;
-        line-height: 1.4;
-      }
-    }
+  /* Sections */
+  .plan-section {
+    margin-bottom: 0.5rem;
+    padding-bottom: 0.35rem;
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+  .plan-section h3 {
+    font-size: 11.5pt;
+    margin-bottom: 0.2rem;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  .plan-section p,
+  .plan-section ul,
+  .plan-section li {
+    font-size: 10.5pt;
+    line-height: 1.35;
+  }
+  .plan-section ul { padding-left: 1rem; margin-top: 0.1rem; }
+  .plan-section li {
+    margin-bottom: 0.15rem;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  /* Warnings */
+  .alert-box {
+    background: #fff6e8 !important;
+    border-left: 3px solid #d9a441;
+    padding: 0.35rem 0.6rem;
+    margin-top: 0.3rem;
+    font-size: 10pt;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .alert-strong {
+    background: #fdecea !important;
+    border-left: 3px solid #c0392b;
+    padding: 0.4rem 0.6rem;
+    margin-bottom: 0.5rem;
+    font-size: 10pt;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Print-only disclaimer */
+  .print-only {
+    display: block;
+    margin-top: 0.6rem;
+    padding-top: 0.4rem;
+    border-top: 1px solid #ccc;
+    font-size: 8.5pt;
+    color: #444;
+    font-style: italic;
+    line-height: 1.35;
+  }
+}
 
     @media (max-width: 600px) {
       body { padding: 0.9rem; }
